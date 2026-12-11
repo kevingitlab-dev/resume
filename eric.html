@@ -379,12 +379,368 @@
       padding: 6px 16px;
       border-radius: 10px;
       border: 1px solid rgba(229, 184, 105, 0.2);
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    #page-counter:hover {
+      border-color: var(--gold-bright);
+      background: rgba(229, 184, 105, 0.18);
     }
 
     #page-counter span.total {
       color: var(--text-slate);
       font-weight: 400;
     }
+
+    /* =========================================================
+       CHAPTER JUMP DRAWER (DESKTOP & MOBILE)
+       ========================================================= */
+    #chapter-drawer-backdrop {
+      position: absolute;
+      inset: 0;
+      z-index: 80;
+      background: rgba(4, 7, 13, 0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    #chapter-drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    #chapter-drawer {
+      width: 100%;
+      max-width: 720px;
+      max-height: 82%;
+      overflow-y: auto;
+      padding: 28px;
+      border-radius: 24px;
+      background: rgba(11, 18, 33, 0.96);
+      border: 1px solid rgba(229, 184, 105, 0.35);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.75);
+      transform: translateY(24px);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #chapter-drawer-backdrop.open #chapter-drawer {
+      transform: translateY(0);
+    }
+
+    .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+    }
+
+    .drawer-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .drawer-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      min-height: 48px;
+      border-radius: 12px;
+      background: rgba(6, 10, 18, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      color: var(--text-ice);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.2s ease;
+    }
+
+    .drawer-item:hover, .drawer-item.active {
+      border-color: var(--gold-bright);
+      background: rgba(229, 184, 105, 0.16);
+    }
+
+    .drawer-item-num {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      color: var(--cyan);
+    }
+
+    /* =========================================================
+       MOBILE NAVIGATION DOCK (HIDDEN ON DESKTOP)
+       ========================================================= */
+    #mobile-dock {
+      display: none;
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 60;
+      height: calc(64px + env(safe-area-inset-bottom));
+      padding: 8px 14px calc(8px + env(safe-area-inset-bottom)) 14px;
+      background: rgba(6, 10, 18, 0.92);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid rgba(229, 184, 105, 0.22);
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .m-dock-btn {
+      min-width: 48px;
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 12px;
+      background: rgba(13, 21, 38, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      color: var(--text-ice);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .m-dock-btn.primary {
+      background: linear-gradient(135deg, rgba(229, 184, 105, 0.25), rgba(56, 189, 248, 0.2));
+      border-color: var(--gold-bright);
+      color: var(--gold-bright);
+    }
+
+    .m-dock-btn.masked {
+      border-color: var(--cyan);
+      color: var(--cyan);
+      background: rgba(56, 189, 248, 0.14);
+    }
+
+    /* =========================================================
+       MOBILE RESPONSIVE MODE (FLUID PORTRAIT & SMALL SCREENS)
+       ========================================================= */
+    body.mobile-mode #stage-wrapper {
+      width: 100vw;
+      height: 100dvh;
+      display: block;
+    }
+
+    body.mobile-mode #stage {
+      width: 100vw;
+      height: 100dvh;
+      transform: none !important;
+      box-shadow: none;
+      cursor: default;
+    }
+
+    body.mobile-mode #bg-canvas {
+      width: 100%;
+      height: 100%;
+    }
+
+    body.mobile-mode #hud-bottom-left,
+    body.mobile-mode #page-counter {
+      display: none;
+    }
+
+    body.mobile-mode #mobile-dock {
+      display: flex;
+    }
+
+    body.mobile-mode #timeline-bar-track {
+      top: 0;
+      bottom: auto;
+      height: 3px;
+    }
+
+    body.mobile-mode .slide {
+      padding: 20px 16px calc(88px + env(safe-area-inset-bottom)) 16px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      transform: translate3d(0, 12px, 0);
+      filter: none;
+    }
+
+    body.mobile-mode .slide.active {
+      transform: translate3d(0, 0, 0);
+    }
+
+    body.mobile-mode .slide.leaving-next,
+    body.mobile-mode .slide.leaving-prev {
+      transform: translate3d(0, -10px, 0);
+      filter: none;
+    }
+
+    body.mobile-mode .slide-header {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+    }
+
+    body.mobile-mode .page-title {
+      font-size: clamp(32px, 9vw, 44px);
+    }
+
+    body.mobile-mode .page-tag {
+      font-size: 12px;
+      padding: 4px 8px;
+      letter-spacing: 0.16em;
+    }
+
+    body.mobile-mode .core-sentence {
+      font-size: clamp(15px, 4.2vw, 18px);
+      text-align: left;
+      max-width: 100%;
+      line-height: 1.5;
+    }
+
+    body.mobile-mode .btn-pill {
+      padding: 10px 16px;
+      min-height: 44px;
+      font-size: 14px;
+    }
+
+    body.mobile-mode .btn-action {
+      padding: 12px 20px;
+      min-height: 46px;
+      font-size: 16px;
+      width: 100%;
+    }
+
+    body.mobile-mode .glass-card {
+      border-radius: 16px;
+    }
+
+    /* Slide 1 Mobile */
+    body.mobile-mode .s1-body {
+      justify-content: flex-start;
+      padding-top: 12px;
+    }
+    body.mobile-mode .s1-eyebrow { font-size: 12px; letter-spacing: 0.2em; margin-bottom: 8px; }
+    body.mobile-mode .s1-name { font-size: clamp(54px, 16vw, 76px); }
+    body.mobile-mode .s1-en-name { font-size: clamp(18px, 5vw, 24px); letter-spacing: 0.24em; margin-bottom: 18px; }
+    body.mobile-mode .s1-role-badge { font-size: 14px; padding: 10px 18px; margin-bottom: 24px; line-height: 1.45; }
+    body.mobile-mode .s1-stats-row { flex-direction: column; width: 100%; gap: 12px; }
+    body.mobile-mode .s1-stat-pill { min-width: 0; width: 100%; padding: 16px 20px; }
+    body.mobile-mode .s1-stat-num { font-size: 32px; }
+    body.mobile-mode .s1-stat-label { font-size: 14px; }
+
+    /* Slide 2 Mobile */
+    body.mobile-mode .s2-timeline-wrap { padding: 16px; }
+    body.mobile-mode .s2-nodes-row { grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 8px; }
+    body.mobile-mode .s2-node { padding: 12px; }
+    body.mobile-mode .s2-node-year { font-size: 12px; }
+    body.mobile-mode .s2-node-title { font-size: 17px; }
+    body.mobile-mode .s2-node-sub { font-size: 12px; }
+    body.mobile-mode .s2-spotlight { grid-template-columns: 1fr; padding: 20px; gap: 18px; text-align: left; }
+    body.mobile-mode .s2-arc-box svg { width: 130px; height: 130px; }
+    body.mobile-mode .s2-spot-title { font-size: 24px; }
+    body.mobile-mode .s2-spot-role { font-size: 14px; }
+    body.mobile-mode .s2-spot-desc { font-size: 15px; }
+    body.mobile-mode .s2-spot-kpi-box { padding: 16px; }
+    body.mobile-mode .s2-spot-kpi-num { font-size: 32px; }
+    body.mobile-mode .s2-spot-kpi-label { font-size: 14px; }
+
+    /* Slide 3 Mobile */
+    body.mobile-mode .s3-hero-row { flex-direction: column; gap: 10px; text-align: center; }
+    body.mobile-mode .s3-hero-num { font-size: clamp(72px, 22vw, 100px); }
+    body.mobile-mode .s3-hero-caption h3 { font-size: 22px; }
+    body.mobile-mode .s3-hero-caption p { font-size: 15px; }
+    body.mobile-mode .s3-tabs { flex-wrap: wrap; gap: 8px; }
+    body.mobile-mode .s3-bridge-stage { grid-template-columns: 1fr; padding: 18px; gap: 14px; }
+    body.mobile-mode .s3-lang-card { padding: 20px; min-height: 0; }
+    body.mobile-mode .s3-lang-tag { font-size: 12px; margin-bottom: 8px; }
+    body.mobile-mode .s3-lang-quote { font-size: 18px; }
+
+    /* Slide 4 Mobile */
+    body.mobile-mode .s4-filters { flex-direction: column; align-items: stretch; gap: 12px; }
+    body.mobile-mode .s4-filter-group { flex-wrap: wrap; gap: 8px; }
+    body.mobile-mode .s4-total-badge { font-size: 16px; text-align: center; }
+    body.mobile-mode .s4-grid { grid-template-columns: 1fr; gap: 16px; }
+    body.mobile-mode .s4-charts-panel, body.mobile-mode .s4-detail-panel { padding: 18px; }
+    body.mobile-mode .s4-bar-name { font-size: 16px; }
+    body.mobile-mode .s4-bar-val { font-size: 15px; }
+    body.mobile-mode .s4-donut-row { flex-direction: column; text-align: center; gap: 12px; }
+    body.mobile-mode .s4-detail-client { font-size: 26px; }
+    body.mobile-mode .s4-detail-budget { font-size: 20px; }
+    body.mobile-mode .s4-meta-text { font-size: 15px; }
+
+    /* Slide 5 Mobile */
+    body.mobile-mode .s5-body { grid-template-columns: 1fr; gap: 16px; }
+    body.mobile-mode .s5-topology-card { padding: 52px 12px 12px 12px; }
+    body.mobile-mode #s5-svg { height: auto; max-height: 300px; }
+    body.mobile-mode .s5-side-panel { padding: 18px; }
+    body.mobile-mode .s5-wbs-btn { font-size: 15px; padding: 12px 14px; min-height: 46px; }
+
+    /* Slide 6 Mobile */
+    body.mobile-mode .s6-body { grid-template-columns: 1fr; gap: 20px; }
+    body.mobile-mode .s6-zero-num { font-size: 112px; }
+    body.mobile-mode .s6-zero-label { font-size: 26px; }
+    body.mobile-mode .s6-zero-sub { font-size: 15px; margin-bottom: 18px; }
+    body.mobile-mode .s6-sim-card { padding: 18px; gap: 16px; }
+    body.mobile-mode .s6-brand-banner { flex-direction: column; align-items: flex-start; gap: 10px; padding: 16px; }
+    body.mobile-mode #s6-env-name { font-size: 20px !important; }
+    body.mobile-mode #ecg-canvas { height: 110px; }
+    body.mobile-mode .s6-status-strip { flex-direction: column; align-items: flex-start; gap: 6px; font-size: 13px; }
+
+    /* Slide 7 Mobile */
+    body.mobile-mode .s7-hero-metrics { grid-template-columns: 1fr; gap: 14px; }
+    body.mobile-mode .s7-metric-card { padding: 18px; gap: 16px; flex-direction: column; align-items: flex-start; }
+    body.mobile-mode .s7-big-num { font-size: 64px; }
+    body.mobile-mode .s7-scanner-card { padding: 18px; }
+    body.mobile-mode .s7-scanner-header { flex-direction: column; align-items: stretch; gap: 14px; }
+    body.mobile-mode .s7-blocks-grid { grid-template-columns: 1fr; gap: 10px; }
+    body.mobile-mode .s7-check-block { padding: 14px 16px; }
+    body.mobile-mode .s7-check-title { font-size: 16px; }
+
+    /* Slide 8 Mobile */
+    body.mobile-mode .s8-tab-bar { flex-direction: column; gap: 10px; }
+    body.mobile-mode .s8-panel.active { grid-template-columns: 1fr; padding: 18px; gap: 20px; }
+    body.mobile-mode .s8-prod-head { font-size: 15px; }
+
+    /* Slide 9 Mobile */
+    body.mobile-mode .s9-body { grid-template-columns: 1fr; gap: 16px; }
+    body.mobile-mode .s9-radar-card { padding: 12px; }
+    body.mobile-mode #s9-radar-svg { width: 100%; height: auto; max-width: 340px; }
+    body.mobile-mode .s9-axis-detail { padding: 20px; }
+    body.mobile-mode #s9-axis-title { font-size: 24px !important; }
+    body.mobile-mode #s9-axis-score { font-size: 28px !important; }
+    body.mobile-mode #s9-axis-desc { font-size: 15px !important; }
+    body.mobile-mode .s9-certs-strip { grid-template-columns: 1fr; gap: 10px; }
+
+    /* Slide 10 Mobile */
+    body.mobile-mode .s10-curve-card { padding: 12px; }
+    body.mobile-mode #s10-svg { height: auto; }
+    body.mobile-mode .s10-bottom-grid { grid-template-columns: 1fr; gap: 14px; }
+    body.mobile-mode .s10-detail-card, body.mobile-mode .s10-meters-card { padding: 18px; }
+    body.mobile-mode #s10-phase-title { font-size: 22px !important; }
+    body.mobile-mode #s10-phase-desc { font-size: 15px !important; }
+
+    /* Slide 11 Mobile */
+    body.mobile-mode .s11-body { gap: 20px; justify-content: flex-start; padding-top: 12px; }
+    body.mobile-mode .s11-quote { font-size: clamp(26px, 7.5vw, 36px); }
+    body.mobile-mode .s11-rhythm-strip { flex-wrap: wrap; justify-content: center; font-size: 14px; padding: 12px 16px; gap: 8px; }
+    body.mobile-mode .s11-contact-bar { flex-direction: column; width: 100%; padding: 18px; gap: 16px; }
+    body.mobile-mode .s11-contact-info { flex-direction: column; gap: 8px; font-size: 16px; }
+    body.mobile-mode .s11-divider { display: none; }
+    body.mobile-mode .drawer-grid { grid-template-columns: 1fr; }
 
     #timeline-bar-track {
       position: absolute;
@@ -2058,8 +2414,29 @@
         <span class="key-hint">Space / ← → / Click</span>
       </div>
 
-      <!-- Crisp Bottom-Right Page Number -->
-      <div id="page-counter">01 <span class="total">/ 11</span></div>
+      <!-- Crisp Bottom-Right Page Number (Clickable to open Chapter Drawer) -->
+      <div id="page-counter" class="interactive" title="開啟章節目錄">01 <span class="total">/ 11</span></div>
+
+      <!-- Chapter Jump Drawer -->
+      <div id="chapter-drawer-backdrop" class="interactive">
+        <div id="chapter-drawer" class="interactive">
+          <div class="drawer-header">
+            <span style="font-size:20px; font-weight:800; color:var(--gold-bright);">簡報章節目錄</span>
+            <button id="drawer-close-btn" class="btn-pill interactive" style="padding:6px 14px; min-height:36px; font-size:14px;">✕ 關閉</button>
+          </div>
+          <div id="drawer-grid" class="drawer-grid"></div>
+        </div>
+      </div>
+
+      <!-- Mobile Navigation Dock -->
+      <nav id="mobile-dock" class="interactive" aria-label="手機版簡報導覽列">
+        <button id="mobile-prev" class="m-dock-btn interactive" aria-label="上一頁">←</button>
+        <button id="mobile-chapter-btn" class="m-dock-btn primary interactive" style="flex:1;">
+          <span id="mobile-page-label">01 / 11 ▾</span>
+        </button>
+        <button id="mobile-nda-btn" class="m-dock-btn interactive">實名</button>
+        <button id="mobile-next" class="m-dock-btn interactive" aria-label="下一頁">→</button>
+      </nav>
 
       <!-- Sleek 3px Cinema Timeline Bar -->
       <div id="timeline-bar-track"><div id="timeline-bar-fill"></div></div>
@@ -2068,12 +2445,25 @@
 
   <script>
     /* =========================================================================
-       1. STAGE PROPORTIONAL SCALING (1920x1080, ZERO SCROLLBARS)
+       1. DUAL-MODE RESPONSIVE STAGE (DESKTOP 1920x1080 + MOBILE FLUID VIEW)
        ========================================================================= */
     const stage = document.getElementById('stage');
+    let isMobileMode = false;
+
     function scaleStage() {
-      const scale = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
-      stage.style.transform = `scale(${scale})`;
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const nextMobile = (vw < 960) || ((vw / vh) < 1.15);
+      isMobileMode = nextMobile;
+      document.body.classList.toggle('mobile-mode', isMobileMode);
+
+      if (isMobileMode) {
+        stage.style.transform = 'none';
+      } else {
+        const scale = Math.min(vw / 1920, vh / 1080);
+        stage.style.transform = `scale(${scale})`;
+      }
+      if (typeof resizeBgCanvas === 'function') resizeBgCanvas();
     }
     window.addEventListener('resize', scaleStage);
     scaleStage();
@@ -2104,23 +2494,80 @@
 
     const ndaBtn = document.getElementById('nda-toggle-btn');
     const ndaLabel = document.getElementById('nda-label');
-    ndaBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
+    const mobileNdaBtn = document.getElementById('mobile-nda-btn');
+
+    function toggleNdaMode(e) {
+      if (e) e.stopPropagation();
       isNdaMasked = !isNdaMasked;
       ndaBtn.classList.toggle('masked', isNdaMasked);
       ndaLabel.textContent = isNdaMasked ? 'NDA 遮罩' : '客戶實名';
+      if (mobileNdaBtn) {
+        mobileNdaBtn.classList.toggle('masked', isNdaMasked);
+        mobileNdaBtn.textContent = isNdaMasked ? 'NDA' : '實名';
+      }
       applyNdaNames();
-    });
+    }
+
+    ndaBtn.addEventListener('click', toggleNdaMode);
+    if (mobileNdaBtn) mobileNdaBtn.addEventListener('click', toggleNdaMode);
 
     /* =========================================================================
-       3. SLIDE NAVIGATION & INTERACTIVE PROTECTION
+       3. SLIDE NAVIGATION, CHAPTER DRAWER & MOBILE TOUCH SWIPE
        ========================================================================= */
     const slides = Array.from(document.querySelectorAll('.slide'));
     const totalSlides = slides.length;
     let currentSlide = 0;
     let isTransitioning = false;
     const pageCounter = document.getElementById('page-counter');
+    const mobilePageLabel = document.getElementById('mobile-page-label');
     const timelineFill = document.getElementById('timeline-bar-fill');
+
+    const CHAPTER_TITLES = [
+      '01 序幕｜跨界全覽', '02 跨界｜雙軌職涯', '03 翻譯｜業務×技術',
+      '04 版圖｜6,390萬實績', '05 串接｜五大通路API', '06 無縫｜0營運中斷',
+      '07 精準｜自動化測試', '08 穩健｜現代化與維運', '09 武庫｜六維能力與證照',
+      '10 藍圖｜職涯成長曲線', '11 託付｜願景與聯絡'
+    ];
+
+    const drawerBackdrop = document.getElementById('chapter-drawer-backdrop');
+    const drawerGrid = document.getElementById('drawer-grid');
+
+    function buildChapterDrawer() {
+      drawerGrid.innerHTML = '';
+      CHAPTER_TITLES.forEach((label, idx) => {
+        const btn = document.createElement('button');
+        btn.className = `drawer-item interactive ${idx === currentSlide ? 'active' : ''}`;
+        const [num, text] = label.split(' ');
+        btn.innerHTML = `<span class="drawer-item-num">${num}</span><span>${text}</span>`;
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          closeChapterDrawer();
+          goToSlide(idx);
+        });
+        drawerGrid.appendChild(btn);
+      });
+    }
+
+    function openChapterDrawer(e) {
+      if (e) e.stopPropagation();
+      buildChapterDrawer();
+      drawerBackdrop.classList.add('open');
+    }
+
+    function closeChapterDrawer(e) {
+      if (e) e.stopPropagation();
+      drawerBackdrop.classList.remove('open');
+    }
+
+    pageCounter.addEventListener('click', openChapterDrawer);
+    document.getElementById('mobile-chapter-btn').addEventListener('click', openChapterDrawer);
+    document.getElementById('drawer-close-btn').addEventListener('click', closeChapterDrawer);
+    drawerBackdrop.addEventListener('click', (e) => {
+      if (e.target === drawerBackdrop) closeChapterDrawer(e);
+    });
+
+    document.getElementById('mobile-prev').addEventListener('click', (e) => { e.stopPropagation(); prevSlide(); });
+    document.getElementById('mobile-next').addEventListener('click', (e) => { e.stopPropagation(); nextSlide(); });
 
     function goToSlide(targetIndex) {
       if (targetIndex < 0 || targetIndex >= totalSlides || targetIndex === currentSlide || isTransitioning) return;
@@ -2135,10 +2582,12 @@
       currentSlide = targetIndex;
       incoming.classList.remove('leaving-next', 'leaving-prev');
       incoming.classList.add('active');
+      incoming.scrollTop = 0;
 
       // Update HUD
       const numStr = String(currentSlide + 1).padStart(2, '0');
       pageCounter.innerHTML = `${numStr} <span class="total">/ ${totalSlides}</span>`;
+      if (mobilePageLabel) mobilePageLabel.textContent = `${numStr} / ${totalSlides} ▾`;
       timelineFill.style.width = `${((currentSlide + 1) / totalSlides) * 100}%`;
 
       // Trigger 3D particle morph & camera warp
@@ -2151,7 +2600,7 @@
       setTimeout(() => {
         outgoing.classList.remove('leaving-next', 'leaving-prev');
         isTransitioning = false;
-      }, 720);
+      }, 650);
     }
 
     function nextSlide() { if (currentSlide < totalSlides - 1) goToSlide(currentSlide + 1); }
@@ -2159,6 +2608,7 @@
 
     // Keyboard Controls
     window.addEventListener('keydown', (e) => {
+      if (e.code === 'Escape') closeChapterDrawer();
       if (e.code === 'Space' || e.code === 'ArrowRight') {
         e.preventDefault();
         nextSlide();
@@ -2168,94 +2618,34 @@
       }
     });
 
-    // Global Click-to-Advance with strict Interactive Protection
+    // Global Click-to-Advance (Desktop only; disabled on Mobile so scrolling/tapping never mis-advances)
     stage.addEventListener('click', (e) => {
+      if (isMobileMode) return;
       if (e.target.closest('.interactive, button, a, input, [data-interactive], svg [data-interactive]')) {
         return;
       }
       nextSlide();
     });
 
-    /* =========================================================================
-       4. COUNT-UP ANIMATION (SLIDE 1)
-       ========================================================================= */
-    function runCountUps() {
-      document.querySelectorAll('.countup').forEach(el => {
-        const target = parseInt(el.dataset.target, 10);
-        const suffix = el.dataset.suffix || '';
-        const duration = 1100;
-        const startTime = performance.now();
-        function step(now) {
-          const progress = Math.min((now - startTime) / duration, 1);
-          const eased = 1 - Math.pow(1 - progress, 3);
-          const val = Math.floor(eased * target);
-          el.textContent = (target >= 1000 ? val.toLocaleString() : val) + suffix;
-          if (progress < 1) requestAnimationFrame(step);
-        }
-        requestAnimationFrame(step);
-      });
-    }
+    // Mobile Touch Swipe Navigation (Horizontal Swipe)
+    let touchStartX = 0, touchStartY = 0, touchLocked = false;
+    stage.addEventListener('touchstart', (e) => {
+      if (!isMobileMode || e.touches.length !== 1) return;
+      if (e.target.closest('input, #chapter-drawer')) { touchLocked = true; return; }
+      touchLocked = false;
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+    }, { passive: true });
 
-    /* =========================================================================
-       5. SLIDE 2: INTERACTIVE DUAL-TRACK CAREER TIMELINE
-       ========================================================================= */
-    const MILESTONES = [
-      {
-        title: '私立淡江大學',
-        role: '統計科學學系 學士｜2009/09 – 2013/06',
-        desc: '建立紮實的機率統計、量化模型與資料分析根基，成為日後轉譯複雜保單費率邏輯與 SQL 數據決策的核心底氣。',
-        kpi: '4 年',
-        kpiLabel: '統計量化與邏輯思維訓練',
-        pct: 20, lineX: 210
-      },
-      {
-        title: '南山人壽保險股份有限公司',
-        role: '業務主任（金融保險業務主管）｜2015/04 – 2022/07',
-        desc: '帶領 5–8 人業務團隊並建立培訓 SOP，進行數百場客戶保障缺口訪談、統籌 50–200 人大型活動，榮獲 MDRT 百萬圓桌會員頂尖榮譽。',
-        kpi: 'MDRT',
-        kpiLabel: '百萬圓桌會員・深耕保險逾 11 年',
-        pct: 45, lineX: 520
-      },
-      {
-        title: '昇華科技股份有限公司',
-        role: '產品／專案經理（PM / BA / SA）｜2022/08 – 至今',
-        desc: '主導 6 大壽產險核心系統專案，橫跨建議書系統、行動投保與保單健診，累計管理規模突破 NT$ 6,300 萬，精通 SDLC 全流程與跨部門高階利害關係人治理。',
-        kpi: 'NT$ 6,300萬+',
-        kpiLabel: '千萬元級核心系統交付實績',
-        pct: 70, lineX: 830
-      },
-      {
-        title: 'PMI 國際專案管理師認證',
-        role: 'Project Management Professional (PMP)｜2025/06 取得',
-        desc: '正式取得國際最高專案管理標準認證（效期至 2028/06），將敏捷與傳統混合治理落實於大型金融專案的範疇、預算與風險控管。',
-        kpi: 'PMP',
-        kpiLabel: '國際專案治理標準認證',
-        pct: 88, lineX: 1180
-      },
-      {
-        title: 'Google 生成式 AI 雙認證',
-        role: 'AI for K12 (94分) & Generative AI (83分)｜2026/02',
-        desc: '積極擁抱生成式 AI 浪潮，將 AI 工具導入需求訪談整理、規格文件優化與自動化工作流，持續放大團隊生產力。',
-        kpi: '94 分',
-        kpiLabel: 'Google AI 雙證書高分通過',
-        pct: 100, lineX: 1600
+    stage.addEventListener('touchend', (e) => {
+      if (!isMobileMode || touchLocked || e.changedTouches.length !== 1) return;
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      const dy = e.changedTouches[0].clientY - touchStartY;
+      if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+        if (dx < 0) nextSlide();
+        else prevSlide();
       }
-    ];
-
-    document.querySelectorAll('.s2-node').forEach(node => {
-      node.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const idx = parseInt(node.dataset.milestone, 10);
-        document.querySelectorAll('.s2-node').forEach(n => n.classList.remove('active'));
-        node.classList.add('active');
-        const m = MILESTONES[idx];
-        document.getElementById('s2-spot-title').textContent = m.title;
-        document.getElementById('s2-spot-role').textContent = m.role;
-        document.getElementById('s2-spot-desc').textContent = m.desc;
-        document.getElementById('s2-spot-kpi-num').textContent = m.kpi;
-        document.getElementById('s2-spot-kpi-label').textContent = m.kpiLabel;
-        document.getElementById('s2-arc-pct').textContent = m.pct + '%';
-        document.getElementById('s2-arc-ring').style.strokeDashoffset = 603 - (603 * m.pct / 100);
+    }, { passive: true });
         document.getElementById('s2-progress-line').setAttribute('x2', m.lineX);
       });
     });
@@ -2697,9 +3087,22 @@
        ========================================================================= */
     const bgCanvas = document.getElementById('bg-canvas');
     const bgCtx = bgCanvas.getContext('2d');
-    const W = 1920, H = 1080;
-    bgCanvas.width = W;
-    bgCanvas.height = H;
+    let W = 1920, H = 1080;
+
+    function resizeBgCanvas() {
+      if (!bgCanvas) return;
+      if (isMobileMode) {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        W = Math.floor(window.innerWidth * dpr);
+        H = Math.floor(window.innerHeight * dpr);
+      } else {
+        W = 1920;
+        H = 1080;
+      }
+      bgCanvas.width = W;
+      bgCanvas.height = H;
+    }
+    resizeBgCanvas();
 
     const PARTICLE_COUNT = 420;
     const particles = [];
@@ -2807,9 +3210,10 @@
       const cosY = Math.cos(rotY);
       const sinY = Math.sin(rotY);
       const fov = 950;
+      const activeCount = isMobileMode ? 65 : PARTICLE_COUNT;
       const projected = [];
 
-      for (let i = 0; i < PARTICLE_COUNT; i++) {
+      for (let i = 0; i < activeCount; i++) {
         const p = particles[i];
         p.x += (p.tx - p.x) * 0.045;
         p.y += (p.ty - p.y) * 0.045;
@@ -2832,9 +3236,9 @@
 
       // Subtle constellation lines between nearby particles
       bgCtx.lineWidth = 0.8;
-      for (let i = 0; i < PARTICLE_COUNT; i += 3) {
+      for (let i = 0; i < activeCount; i += 3) {
         const a = projected[i];
-        for (let j = i + 3; j < Math.min(i + 24, PARTICLE_COUNT); j += 3) {
+        for (let j = i + 3; j < Math.min(i + 24, activeCount); j += 3) {
           const b = projected[j];
           const dx = a.sx - b.sx;
           const dy = a.sy - b.sy;
@@ -2854,6 +3258,7 @@
     }
 
     window.onload = function () {
+      resizeBgCanvas();
       triggerParticleFormation(0);
       animateParticles();
       runCountUps();
