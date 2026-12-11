@@ -1,0 +1,2863 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>黃志威 Eric Huang｜資深金融軟體專案經理 互動面試簡報</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    /* =========================================================
+       DESIGN TOKENS & RESET
+       ========================================================= */
+    :root {
+      --bg-base: #060A12;
+      --bg-glass: rgba(13, 21, 38, 0.72);
+      --bg-glass-strong: rgba(13, 21, 38, 0.88);
+      --border-gold: rgba(229, 184, 105, 0.22);
+      --border-cyan: rgba(56, 189, 248, 0.28);
+      --border-emerald: rgba(52, 211, 153, 0.28);
+      --gold: #E5B869;
+      --gold-bright: #F7D794;
+      --cyan: #38BDF8;
+      --emerald: #34D399;
+      --text-ice: #F8FAFC;
+      --text-slate: #94A3B8;
+      --font-sans: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-display: 'Space Grotesk', 'Noto Sans TC', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background-color: var(--bg-base);
+      color: var(--text-ice);
+      font-family: var(--font-sans);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* =========================================================
+       1920x1080 FIXED STAGE WITH PROPORTIONAL SCALING
+       ========================================================= */
+    #stage-wrapper {
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+      background: radial-gradient(circle at 50% 50%, #0B1222 0%, #04070D 100%);
+    }
+
+    #stage {
+      width: 1920px;
+      height: 1080px;
+      position: relative;
+      overflow: hidden;
+      background: var(--bg-base);
+      box-shadow: 0 0 120px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(229, 184, 105, 0.12);
+      transform-origin: center center;
+      cursor: pointer;
+    }
+
+    /* Ambient 3D Particle Canvas */
+    #bg-canvas {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* Subtle cinematic vignette & film grain overlay */
+    .cinema-vignette {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse at 50% 45%, transparent 45%, rgba(4, 7, 13, 0.72) 100%),
+        linear-gradient(180deg, rgba(6, 10, 18, 0.45) 0%, transparent 18%, transparent 84%, rgba(6, 10, 18, 0.65) 100%);
+    }
+
+    /* =========================================================
+       SLIDE ENGINE & CONTINUOUS CINEMATIC TRANSITIONS
+       ========================================================= */
+    #slides-container {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      padding: 64px 88px 88px 88px;
+      display: flex;
+      flex-direction: column;
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.95) translateZ(0);
+      filter: blur(8px);
+      transition:
+        opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.82s cubic-bezier(0.22, 1, 0.36, 1),
+        filter 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: opacity, transform, filter;
+    }
+
+    .slide.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: scale(1) translateZ(0);
+      filter: blur(0px);
+      z-index: 5;
+    }
+
+    .slide.leaving-next {
+      opacity: 0;
+      transform: scale(1.06) translateZ(0);
+      filter: blur(10px);
+      z-index: 4;
+    }
+
+    .slide.leaving-prev {
+      opacity: 0;
+      transform: scale(0.92) translateZ(0);
+      filter: blur(10px);
+      z-index: 4;
+    }
+
+    /* Staggered kinetic entrance for elements inside active slide */
+    .slide .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.68s cubic-bezier(0.16, 1, 0.3, 1), transform 0.68s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .slide.active .reveal {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .slide.active .reveal-d1 { transition-delay: 0.10s; }
+    .slide.active .reveal-d2 { transition-delay: 0.22s; }
+    .slide.active .reveal-d3 { transition-delay: 0.34s; }
+    .slide.active .reveal-d4 { transition-delay: 0.46s; }
+    .slide.active .reveal-d5 { transition-delay: 0.58s; }
+
+    /* =========================================================
+       UNIFIED HEADER ZONE (EVERY SLIDE)
+       ========================================================= */
+    .slide-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 48px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid rgba(229, 184, 105, 0.16);
+      margin-bottom: 36px;
+      flex-shrink: 0;
+    }
+
+    .title-block {
+      display: flex;
+      align-items: baseline;
+      gap: 18px;
+      flex-shrink: 0;
+    }
+
+    .page-title {
+      font-size: 64px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      line-height: 1;
+      background: linear-gradient(135deg, #FFFFFF 0%, #F7D794 55%, #E5B869 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .page-tag {
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: 0.24em;
+      color: var(--cyan);
+      text-transform: uppercase;
+      padding: 6px 12px;
+      border-radius: 6px;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+    }
+
+    .core-sentence {
+      font-size: 25px;
+      font-weight: 500;
+      color: var(--text-ice);
+      line-height: 1.45;
+      max-width: 1220px;
+      text-align: right;
+      letter-spacing: 0.02em;
+    }
+
+    .core-sentence strong, .highlight-gold {
+      color: var(--gold-bright);
+      font-weight: 700;
+    }
+    .highlight-cyan {
+      color: var(--cyan);
+      font-weight: 700;
+    }
+    .highlight-emerald {
+      color: var(--emerald);
+      font-weight: 700;
+    }
+
+    /* =========================================================
+       GLASS CARDS & INTERACTIVE ELEMENTS
+       ========================================================= */
+    .glass-card {
+      background: var(--bg-glass);
+      border: 1px solid var(--border-gold);
+      border-radius: 20px;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    .interactive {
+      cursor: pointer;
+    }
+
+    .btn-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 24px;
+      border-radius: 999px;
+      font-family: var(--font-sans);
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--text-ice);
+      background: rgba(13, 21, 38, 0.8);
+      border: 1px solid rgba(229, 184, 105, 0.25);
+      transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: pointer;
+    }
+
+    .btn-pill:hover {
+      border-color: var(--gold);
+      background: rgba(229, 184, 105, 0.14);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(229, 184, 105, 0.18);
+    }
+
+    .btn-pill.active {
+      background: linear-gradient(135deg, rgba(229, 184, 105, 0.28), rgba(56, 189, 248, 0.2));
+      border-color: var(--gold-bright);
+      color: #FFFFFF;
+      box-shadow: 0 0 24px rgba(229, 184, 105, 0.25);
+    }
+
+    .btn-action {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 16px 32px;
+      border-radius: 14px;
+      font-family: var(--font-sans);
+      font-size: 20px;
+      font-weight: 700;
+      color: #060A12;
+      background: linear-gradient(135deg, #F7D794 0%, #E5B869 100%);
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 10px 30px rgba(229, 184, 105, 0.32);
+      transition: all 0.25s ease;
+    }
+
+    .btn-action:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 14px 36px rgba(229, 184, 105, 0.48);
+    }
+
+    .btn-action.cyan {
+      background: linear-gradient(135deg, #7DD3FC 0%, #38BDF8 100%);
+      box-shadow: 0 10px 30px rgba(56, 189, 248, 0.32);
+    }
+
+    .btn-action.emerald {
+      background: linear-gradient(135deg, #6EE7B7 0%, #34D399 100%);
+      box-shadow: 0 10px 30px rgba(52, 211, 153, 0.32);
+    }
+
+    /* =========================================================
+       HUD: BOTTOM BAR, PAGE NUMBER, NDA TOGGLE, TOAST
+       ========================================================= */
+    #hud-bottom-left {
+      position: absolute;
+      left: 48px;
+      bottom: 24px;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .nda-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(13, 21, 38, 0.82);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      color: var(--text-slate);
+      font-size: 14px;
+      font-weight: 600;
+      font-family: var(--font-sans);
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .nda-toggle:hover {
+      border-color: var(--gold);
+      color: var(--text-ice);
+    }
+
+    .nda-toggle.masked {
+      border-color: var(--cyan);
+      color: var(--cyan);
+      background: rgba(56, 189, 248, 0.12);
+    }
+
+    .nda-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 8px var(--emerald);
+    }
+    .nda-toggle.masked .nda-dot {
+      background: var(--cyan);
+      box-shadow: 0 0 8px var(--cyan);
+    }
+
+    .key-hint {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: rgba(148, 163, 184, 0.65);
+      letter-spacing: 0.08em;
+    }
+
+    #page-counter {
+      position: absolute;
+      right: 48px;
+      bottom: 24px;
+      z-index: 30;
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: var(--gold-bright);
+      background: rgba(13, 21, 38, 0.72);
+      padding: 6px 16px;
+      border-radius: 10px;
+      border: 1px solid rgba(229, 184, 105, 0.2);
+    }
+
+    #page-counter span.total {
+      color: var(--text-slate);
+      font-weight: 400;
+    }
+
+    #timeline-bar-track {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.08);
+      z-index: 35;
+    }
+
+    #timeline-bar-fill {
+      height: 100%;
+      width: 9.09%;
+      background: linear-gradient(90deg, var(--gold) 0%, var(--cyan) 65%, var(--emerald) 100%);
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.7);
+      transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #toast {
+      position: absolute;
+      top: 40px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      z-index: 100;
+      padding: 14px 28px;
+      border-radius: 12px;
+      background: rgba(13, 21, 38, 0.95);
+      border: 1px solid var(--emerald);
+      color: var(--emerald);
+      font-size: 18px;
+      font-weight: 700;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* =========================================================
+       SLIDE 1: PROLOGUE (HERO STAGE)
+       ========================================================= */
+    .s1-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      position: relative;
+    }
+
+    .s1-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 18px;
+      letter-spacing: 0.36em;
+      color: var(--gold);
+      text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+
+    .s1-name {
+      font-size: 152px;
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      line-height: 1.05;
+      background: linear-gradient(180deg, #FFFFFF 0%, #E2E8F0 52%, #E5B869 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 18px 40px rgba(229, 184, 105, 0.22));
+    }
+
+    .s1-en-name {
+      font-family: var(--font-display);
+      font-size: 40px;
+      font-weight: 700;
+      letter-spacing: 0.42em;
+      color: var(--cyan);
+      margin-top: 8px;
+      margin-bottom: 34px;
+    }
+
+    .s1-role-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 16px 40px;
+      border-radius: 999px;
+      background: rgba(13, 21, 38, 0.78);
+      border: 1px solid rgba(229, 184, 105, 0.36);
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--text-ice);
+      box-shadow: 0 0 40px rgba(56, 189, 248, 0.15);
+      margin-bottom: 58px;
+    }
+
+    .s1-stats-row {
+      display: flex;
+      gap: 36px;
+      justify-content: center;
+    }
+
+    .s1-stat-pill {
+      padding: 26px 42px;
+      min-width: 340px;
+      border-radius: 22px;
+      background: rgba(13, 21, 38, 0.72);
+      border: 1px solid rgba(229, 184, 105, 0.24);
+      backdrop-filter: blur(16px);
+      text-align: center;
+      transition: transform 0.3s ease, border-color 0.3s ease;
+    }
+    .s1-stat-pill:hover {
+      transform: translateY(-6px);
+      border-color: var(--gold-bright);
+    }
+
+    .s1-stat-num {
+      font-family: var(--font-display);
+      font-size: 56px;
+      font-weight: 700;
+      line-height: 1.1;
+      margin-bottom: 8px;
+    }
+    .s1-stat-label {
+      font-size: 20px;
+      color: var(--text-slate);
+      font-weight: 500;
+    }
+
+    /* =========================================================
+       SLIDE 2: CROSSOVER TIMELINE
+       ========================================================= */
+    .s2-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 28px;
+    }
+
+    .s2-timeline-wrap {
+      position: relative;
+      padding: 32px 36px 24px 36px;
+    }
+
+    .s2-nodes-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 22px;
+      position: relative;
+      z-index: 2;
+      margin-top: -14px;
+    }
+
+    .s2-node {
+      padding: 22px 20px;
+      border-radius: 18px;
+      background: rgba(13, 21, 38, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      transition: all 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      text-align: left;
+      position: relative;
+    }
+
+    .s2-node:hover {
+      transform: translateY(-6px);
+      border-color: var(--cyan);
+    }
+
+    .s2-node.active {
+      background: linear-gradient(160deg, rgba(229, 184, 105, 0.18), rgba(13, 21, 38, 0.92));
+      border-color: var(--gold-bright);
+      box-shadow: 0 14px 36px rgba(229, 184, 105, 0.22);
+      transform: translateY(-8px);
+    }
+
+    .s2-node-year {
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--cyan);
+      margin-bottom: 8px;
+    }
+    .s2-node.active .s2-node-year {
+      color: var(--gold-bright);
+    }
+
+    .s2-node-title {
+      font-size: 24px;
+      font-weight: 800;
+      color: #FFFFFF;
+      margin-bottom: 6px;
+    }
+
+    .s2-node-sub {
+      font-size: 16px;
+      color: var(--text-slate);
+      line-height: 1.4;
+    }
+
+    .s2-spotlight {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 360px 1fr 340px;
+      gap: 32px;
+      padding: 36px 44px;
+      align-items: center;
+    }
+
+    .s2-arc-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .s2-spot-title {
+      font-size: 38px;
+      font-weight: 900;
+      color: #FFFFFF;
+      margin-bottom: 12px;
+    }
+
+    .s2-spot-role {
+      display: inline-block;
+      padding: 6px 16px;
+      border-radius: 8px;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--cyan);
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 18px;
+    }
+
+    .s2-spot-desc {
+      font-size: 22px;
+      line-height: 1.65;
+      color: #E2E8F0;
+    }
+
+    .s2-spot-kpi-box {
+      padding: 28px;
+      border-radius: 18px;
+      background: rgba(6, 10, 18, 0.65);
+      border: 1px solid rgba(229, 184, 105, 0.25);
+      text-align: center;
+    }
+
+    .s2-spot-kpi-num {
+      font-family: var(--font-display);
+      font-size: 54px;
+      font-weight: 700;
+      color: var(--gold-bright);
+      margin-bottom: 8px;
+    }
+
+    .s2-spot-kpi-label {
+      font-size: 18px;
+      color: var(--text-slate);
+    }
+
+    /* =========================================================
+       SLIDE 3: TRANSLATION (BILINGUAL BRIDGE)
+       ========================================================= */
+    .s3-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 28px;
+    }
+
+    .s3-hero-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 48px;
+      padding: 12px 0;
+    }
+
+    .s3-hero-num {
+      font-family: var(--font-display);
+      font-size: 176px;
+      font-weight: 700;
+      line-height: 0.95;
+      background: linear-gradient(135deg, #F7D794 0%, #E5B869 45%, #38BDF8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 12px 36px rgba(56, 189, 248, 0.25));
+    }
+
+    .s3-hero-caption {
+      max-width: 520px;
+    }
+    .s3-hero-caption h3 {
+      font-size: 40px;
+      font-weight: 900;
+      color: #FFFFFF;
+      margin-bottom: 10px;
+    }
+    .s3-hero-caption p {
+      font-size: 22px;
+      color: var(--text-slate);
+      line-height: 1.5;
+    }
+
+    .s3-tabs {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+    }
+
+    .s3-bridge-stage {
+      display: grid;
+      grid-template-columns: 1fr 220px 1fr;
+      align-items: center;
+      gap: 24px;
+      padding: 40px 48px;
+      position: relative;
+    }
+
+    .s3-lang-card {
+      padding: 36px;
+      border-radius: 20px;
+      min-height: 210px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      transition: all 0.4s ease;
+    }
+
+    .s3-lang-card.biz {
+      background: linear-gradient(135deg, rgba(229, 184, 105, 0.14), rgba(13, 21, 38, 0.88));
+      border: 1px solid rgba(229, 184, 105, 0.42);
+    }
+
+    .s3-lang-card.tech {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.14), rgba(13, 21, 38, 0.88));
+      border: 1px solid rgba(56, 189, 248, 0.42);
+    }
+
+    .s3-lang-tag {
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      margin-bottom: 14px;
+    }
+
+    .s3-lang-quote {
+      font-size: 32px;
+      font-weight: 700;
+      line-height: 1.45;
+      color: #FFFFFF;
+    }
+
+    .s3-pulse-bridge {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .s3-pulse-track {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .s3-pulse-beam {
+      position: absolute;
+      top: 0;
+      left: -40%;
+      width: 45%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, transparent, var(--gold-bright), var(--cyan), transparent);
+      animation: pulseTravel 1.8s infinite linear;
+    }
+
+    @keyframes pulseTravel {
+      0% { left: -45%; }
+      100% { left: 105%; }
+    }
+
+    /* =========================================================
+       SLIDE 4: PORTFOLIO DASHBOARD (NT$ 6,390萬)
+       ========================================================= */
+    .s4-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .s4-filters {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .s4-filter-group {
+      display: flex;
+      gap: 14px;
+    }
+
+    .s4-total-badge {
+      font-family: var(--font-mono);
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--gold-bright);
+      padding: 10px 22px;
+      border-radius: 12px;
+      background: rgba(229, 184, 105, 0.12);
+      border: 1px solid rgba(229, 184, 105, 0.3);
+    }
+
+    .s4-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 32px;
+      min-height: 0;
+    }
+
+    .s4-charts-panel {
+      padding: 32px 36px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .s4-bar-list {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .s4-bar-item {
+      padding: 14px 18px;
+      border-radius: 14px;
+      background: rgba(6, 10, 18, 0.5);
+      border: 1px solid transparent;
+      transition: all 0.25s ease;
+    }
+
+    .s4-bar-item:hover, .s4-bar-item.active {
+      background: rgba(229, 184, 105, 0.1);
+      border-color: rgba(229, 184, 105, 0.45);
+      transform: translateX(6px);
+    }
+
+    .s4-bar-item.dimmed {
+      opacity: 0.28;
+    }
+
+    .s4-bar-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 10px;
+    }
+
+    .s4-bar-name {
+      font-size: 22px;
+      font-weight: 700;
+      color: #FFFFFF;
+    }
+
+    .s4-bar-val {
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--gold-bright);
+    }
+
+    .s4-bar-track {
+      width: 100%;
+      height: 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+
+    .s4-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .s4-detail-panel {
+      padding: 36px 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .s4-donut-row {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .s4-detail-client {
+      font-size: 40px;
+      font-weight: 900;
+      color: #FFFFFF;
+      margin-bottom: 8px;
+    }
+
+    .s4-detail-budget {
+      font-family: var(--font-display);
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--gold-bright);
+    }
+
+    .s4-meta-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+      margin-top: 20px;
+    }
+
+    .s4-meta-box {
+      padding: 18px 22px;
+      border-radius: 14px;
+      background: rgba(6, 10, 18, 0.55);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+    }
+
+    .s4-meta-label {
+      font-size: 15px;
+      color: var(--cyan);
+      font-weight: 700;
+      margin-bottom: 6px;
+      letter-spacing: 0.08em;
+    }
+
+    .s4-meta-text {
+      font-size: 20px;
+      color: #E2E8F0;
+      line-height: 1.45;
+    }
+
+    /* =========================================================
+       SLIDE 5: 5-CHANNEL API TOPOLOGY
+       ========================================================= */
+    .s5-body {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 32px;
+      min-height: 0;
+    }
+
+    .s5-topology-card {
+      padding: 24px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .s5-side-panel {
+      padding: 32px 34px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .s5-wbs-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .s5-wbs-btn {
+      width: 100%;
+      text-align: left;
+      padding: 16px 20px;
+      border-radius: 14px;
+      background: rgba(6, 10, 18, 0.55);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      color: var(--text-ice);
+      font-family: var(--font-sans);
+      font-size: 19px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .s5-wbs-btn:hover, .s5-wbs-btn.active {
+      border-color: var(--cyan);
+      background: rgba(56, 189, 248, 0.14);
+      transform: translateX(4px);
+    }
+
+    .s5-info-box {
+      padding: 24px;
+      border-radius: 16px;
+      background: rgba(6, 10, 18, 0.65);
+      border: 1px solid rgba(229, 184, 105, 0.26);
+    }
+
+    /* =========================================================
+       SLIDE 6: SEAMLESS ZERO-DOWNTIME MIGRATION
+       ========================================================= */
+    .s6-body {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 0.95fr 1.05fr;
+      gap: 40px;
+      align-items: center;
+    }
+
+    .s6-hero-zero-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+    }
+
+    .s6-zero-num {
+      font-family: var(--font-display);
+      font-size: 240px;
+      font-weight: 700;
+      line-height: 0.85;
+      background: linear-gradient(135deg, #6EE7B7 0%, #34D399 48%, #38BDF8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 16px 48px rgba(52, 211, 153, 0.3));
+    }
+
+    .s6-zero-label {
+      font-size: 38px;
+      font-weight: 900;
+      color: #FFFFFF;
+      margin-top: 12px;
+      margin-bottom: 14px;
+    }
+
+    .s6-zero-sub {
+      font-size: 22px;
+      color: var(--text-slate);
+      line-height: 1.55;
+      margin-bottom: 34px;
+    }
+
+    .s6-sim-card {
+      padding: 36px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      transition: border-color 0.6s ease, box-shadow 0.6s ease;
+    }
+
+    .s6-sim-card.migrated {
+      border-color: rgba(52, 211, 153, 0.55);
+      box-shadow: 0 20px 60px rgba(52, 211, 153, 0.16);
+    }
+
+    .s6-brand-banner {
+      padding: 24px 28px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+      background: linear-gradient(135deg, rgba(30, 58, 138, 0.55), rgba(15, 23, 42, 0.9));
+      border: 1px solid rgba(96, 165, 250, 0.45);
+    }
+
+    .s6-brand-banner.migrated {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.32), rgba(14, 165, 233, 0.25));
+      border-color: rgba(52, 211, 153, 0.6);
+    }
+
+    #ecg-canvas {
+      width: 100%;
+      height: 160px;
+      border-radius: 14px;
+      background: rgba(4, 7, 13, 0.75);
+      border: 1px solid rgba(52, 211, 153, 0.22);
+    }
+
+    .s6-status-strip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 18px;
+      color: var(--emerald);
+      padding: 14px 20px;
+      border-radius: 12px;
+      background: rgba(52, 211, 153, 0.08);
+      border: 1px solid rgba(52, 211, 153, 0.24);
+    }
+
+    /* =========================================================
+       SLIDE 7: PRECISION (SELENIUM AUTOMATION)
+       ========================================================= */
+    .s7-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 28px;
+    }
+
+    .s7-hero-metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 36px;
+    }
+
+    .s7-metric-card {
+      padding: 30px 44px;
+      display: flex;
+      align-items: center;
+      gap: 32px;
+    }
+
+    .s7-big-num {
+      font-family: var(--font-display);
+      font-size: 128px;
+      font-weight: 700;
+      line-height: 0.95;
+    }
+
+    .s7-scanner-card {
+      flex: 1;
+      padding: 32px 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .s7-scanner-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+
+    .s7-blocks-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .s7-check-block {
+      padding: 22px 24px;
+      border-radius: 16px;
+      background: rgba(6, 10, 18, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.32s ease;
+    }
+
+    .s7-check-block.scanning {
+      border-color: var(--cyan);
+      background: rgba(56, 189, 248, 0.16);
+      box-shadow: 0 0 28px rgba(56, 189, 248, 0.35);
+      transform: scale(1.03);
+    }
+
+    .s7-check-block.passed {
+      border-color: var(--emerald);
+      background: rgba(52, 211, 153, 0.12);
+    }
+
+    .s7-check-title {
+      font-size: 21px;
+      font-weight: 700;
+      color: #FFFFFF;
+    }
+
+    .s7-check-badge {
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: rgba(148, 163, 184, 0.14);
+      color: var(--text-slate);
+    }
+    .s7-check-block.passed .s7-check-badge {
+      background: rgba(52, 211, 153, 0.2);
+      color: var(--emerald);
+    }
+
+    /* =========================================================
+       SLIDE 8: RESILIENCE (DUAL CASE TABS)
+       ========================================================= */
+    .s8-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .s8-tab-bar {
+      display: flex;
+      gap: 18px;
+    }
+
+    .s8-panel {
+      flex: 1;
+      padding: 36px 44px;
+      display: none;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 40px;
+      align-items: center;
+    }
+    .s8-panel.active {
+      display: grid;
+    }
+
+    .s8-prod-row {
+      margin-bottom: 20px;
+    }
+    .s8-prod-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 21px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .s8-prod-track {
+      height: 18px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+    .s8-prod-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* =========================================================
+       SLIDE 9: ARSENAL (6-AXIS RADAR + CERTIFICATIONS)
+       ========================================================= */
+    .s9-body {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 0.95fr 1.05fr;
+      gap: 36px;
+      min-height: 0;
+    }
+
+    .s9-radar-card {
+      padding: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .s9-right-col {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .s9-axis-detail {
+      flex: 1;
+      padding: 34px 38px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .s9-certs-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .s9-cert-card {
+      padding: 20px 22px;
+      border-radius: 16px;
+      background: rgba(13, 21, 38, 0.78);
+      border: 1px solid rgba(229, 184, 105, 0.25);
+    }
+
+    /* =========================================================
+       SLIDE 10: ROADMAP (GROWTH CURVE)
+       ========================================================= */
+    .s10-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .s10-curve-card {
+      padding: 26px 36px;
+      position: relative;
+    }
+
+    .s10-bottom-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 28px;
+    }
+
+    .s10-detail-card {
+      padding: 30px 36px;
+    }
+
+    .s10-meters-card {
+      padding: 30px 36px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 22px;
+    }
+
+    /* =========================================================
+       SLIDE 11: COMMITMENT (FINALE)
+       ========================================================= */
+    .s11-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 36px;
+    }
+
+    .s11-quote {
+      font-size: 62px;
+      font-weight: 900;
+      line-height: 1.32;
+      max-width: 1460px;
+      letter-spacing: 0.04em;
+    }
+
+    .s11-rhythm-strip {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      padding: 14px 32px;
+      border-radius: 999px;
+      background: rgba(13, 21, 38, 0.7);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      font-size: 20px;
+      color: var(--text-slate);
+    }
+
+    .s11-contact-bar {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      padding: 24px 38px;
+      border-radius: 22px;
+    }
+
+    .s11-contact-info {
+      display: flex;
+      align-items: center;
+      gap: 26px;
+      font-size: 22px;
+      font-weight: 600;
+      color: #FFFFFF;
+    }
+
+    .s11-divider {
+      width: 1px;
+      height: 28px;
+      background: rgba(229, 184, 105, 0.3);
+    }
+  </style>
+</head>
+<body>
+  <div id="stage-wrapper">
+    <div id="stage">
+      <!-- 60FPS 3D Particle & Light-Ribbon Background Canvas -->
+      <canvas id="bg-canvas"></canvas>
+      <div class="cinema-vignette"></div>
+
+      <!-- Toast Notification -->
+      <div id="toast">已複製至剪貼簿</div>
+
+      <!-- Slides Container -->
+      <div id="slides-container">
+
+        <!-- =====================================================
+             SLIDE 01: 序幕 PROLOGUE (CONTENT TYPE)
+             ===================================================== -->
+        <section class="slide active" data-slide="0">
+          <header class="slide-header reveal reveal-d1">
+            <div class="title-block">
+              <h1 class="page-title">序幕</h1>
+              <span class="page-tag">PROLOGUE</span>
+            </div>
+            <p class="core-sentence">黃志威結合<strong>十年金融保險實務</strong>與<span class="highlight-cyan">軟體專案治理</span>，為企業打造零失誤的金融核心系統。</p>
+          </header>
+
+          <div class="s1-body">
+            <div class="s1-eyebrow reveal reveal-d1">FINTECH &amp; INSURTECH LEADERSHIP</div>
+            <div class="s1-name reveal reveal-d2">黃志威</div>
+            <div class="s1-en-name reveal reveal-d2">ERIC HUANG</div>
+            <div class="s1-role-badge reveal reveal-d3">資深金融軟體專案經理 PM ｜ 業務分析師 BA ｜ 保險科技產品專家</div>
+
+            <div class="s1-stats-row reveal reveal-d4">
+              <div class="s1-stat-pill interactive">
+                <div class="s1-stat-num highlight-gold"><span class="countup" data-target="10" data-suffix="+">10+</span></div>
+                <div class="s1-stat-label">年金融保險 × 科技跨界實戰</div>
+              </div>
+              <div class="s1-stat-pill interactive">
+                <div class="s1-stat-num highlight-cyan">NT$ <span class="countup" data-target="6300" data-suffix="萬+">6,300萬+</span></div>
+                <div class="s1-stat-label">核心系統專案累計管理規模</div>
+              </div>
+              <div class="s1-stat-pill interactive">
+                <div class="s1-stat-num highlight-emerald">PMP × MDRT</div>
+                <div class="s1-stat-label">國際專案管理 × 保險頂尖雙認證</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =====================================================
+             SLIDE 02: 跨界 CROSSOVER (DATA TYPE)
+             ===================================================== -->
+        <section class="slide" data-slide="1">
+          <header class="slide-header reveal reveal-d1">
+            <div class="title-block">
+              <h1 class="page-title">跨界</h1>
+              <span class="page-tag">CROSSOVER</span>
+            </div>
+            <p class="core-sentence">從統計量化背景、七年保險業務主管到四年金融軟體 PM，累積逾十年的雙棲底蘊。</p>
+          </header>
+
+          <div class="s2-body">
+            <div class="glass-card s2-timeline-wrap reveal reveal-d2">
+              <svg width="100%" height="34" viewBox="0 0 1660 34" preserveAspectRatio="none">
+                <defs>
+                  <linearGradient id="tlGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#E5B869" />
+                    <stop offset="55%" stop-color="#38BDF8" />
+                    <stop offset="100%" stop-color="#34D399" />
+                  </linearGradient>
+                </defs>
+                <line x1="60" y1="17" x2="1600" y2="17" stroke="rgba(148,163,184,0.22)" stroke-width="4" stroke-linecap="round" />
+                <line id="s2-progress-line" x1="60" y1="17" x2="830" y2="17" stroke="url(#tlGrad)" stroke-width="5" stroke-linecap="round" style="transition: all 0.55s cubic-bezier(0.22,1,0.36,1);" />
+              </svg>
+
+              <div class="s2-nodes-row">
+                <div class="s2-node interactive" data-milestone="0">
+                  <div class="s2-node-year">2009 – 2013</div>
+                  <div class="s2-node-title">淡江統計</div>
+                  <div class="s2-node-sub">統計科學學系 學士</div>
+                </div>
+                <div class="s2-node interactive" data-milestone="1">
+                  <div class="s2-node-year">2015 – 2022</div>
+                  <div class="s2-node-title">南山人壽</div>
+                  <div class="s2-node-sub">業務主任・MDRT</div>
+                </div>
+                <div class="s2-node interactive active" data-milestone="2">
+                  <div class="s2-node-year">2022 – 至今</div>
+                  <div class="s2-node-title">昇華科技</div>
+                  <div class="s2-node-sub">產品 / 專案經理</div>
+                </div>
+                <div class="s2-node interactive" data-milestone="3">
+                  <div class="s2-node-year">2025 / 06</div>
+                  <div class="s2-node-title">PMP 認證</div>
+                  <div class="s2-node-sub">PMI 國際專案管理師</div>
+                </div>
+                <div class="s2-node interactive" data-milestone="4">
+                  <div class="s2-node-year">2026 / 02</div>
+                  <div class="s2-node-title">AI 雙認證</div>
+                  <div class="s2-node-sub">Google 生成式 AI</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="glass-card s2-spotlight reveal reveal-d3">
+              <div class="s2-arc-box">
+                <svg width="240" height="240" viewBox="0 0 240 240">
+                  <circle cx="120" cy="120" r="96" fill="none" stroke="rgba(148,163,184,0.16)" stroke-width="14" />
+                  <circle id="s2-arc-ring" cx="120" cy="120" r="96" fill="none" stroke="url(#tlGrad)" stroke-width="14"
+                          stroke-linecap="round" stroke-dasharray="603" stroke-dashoffset="120"
+                          transform="rotate(-90 120 120)" style="transition: stroke-dashoffset 0.7s cubic-bezier(0.22,1,0.36,1);" />
+                  <text id="s2-arc-pct" x="120" y="114" text-anchor="middle" fill="#FFFFFF" font-family="Space Grotesk" font-size="44" font-weight="700">60%</text>
+                  <text x="120" y="148" text-anchor="middle" fill="#94A3B8" font-family="Noto Sans TC" font-size="16">職涯進化里程</text>
+                </svg>
+              </div>
+              <div>
+                <div id="s2-spot-title" class="s2-spot-title">昇華科技股份有限公司</div>
+                <div id="s2-spot-role" class="s2-spot-role">產品／專案經理（PM / BA / SA）｜2022/08 – 至今</div>
+                <p id="s2-spot-desc" class="s2-spot-desc">主導 6 大壽產險核心系統專案，橫跨建議書系統、行動投保與保單健診，累計管理規模突破 NT$ 6,300 萬，精通 SDLC 全流程與跨部門高階利害關係人治理。</p>
+              </div>
+              <div class="s2-spot-kpi-box">
+                <div id="s2-spot-kpi-num" class="s2-spot-kpi-num">NT$ 6,300萬+</div>
+                <div id="s2-spot-kpi-label" class="s2-spot-kpi-label">千萬元級核心系統交付實績</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =====================================================
+             SLIDE 03: 翻譯 TRANSLATION (CONTENT TYPE)
+             ===================================================== -->
+        <section class="slide" data-slide="2">
+          <header class="slide-header reveal reveal-d1">
+            <div class="title-block">
+              <h1 class="page-title">翻譯</h1>
+              <span class="page-tag">TRANSLATION</span>
+            </div>
+            <p class="core-sentence">以第一線業務實戰與技術架構雙語能力，將需求與規格的溝通磨合期縮短三成以上。</p>
+          </header>
+
+          <div class="s3-body">
+            <div class="s3-hero-row reveal reveal-d2">
+              <div class="s3-hero-num">-30%+</div>
+              <div class="s3-hero-caption">
+                <h3>開發與業務溝通磨合期</h3>
+                <p>用第一線保險業務主管的同理心，精準轉譯成工程師可直接落地的系統規格與驗證邏輯。</p>
+              </div>
+            </div>
+
+            <div class="s3-tabs reveal reveal-d3">
+              <button class="btn-pill interactive active" data-scenario="0">情境 01｜行動投保介面</button>
+              <button class="btn-pill interactive" data-scenario="1">情境 02｜險種費率計算</button>
+              <button class="btn-pill interactive" data-scenario="2">情境 03｜企業品牌更名</button>
+            </div>
+
+            <div class="glass-card s3-bridge-stage reveal reveal-d4">
+              <div class="s3-lang-card biz">
+                <div class="s3-lang-tag highlight-gold">BUSINESS LANGUAGE ｜ 第一線業務痛點</div>
+                <div id="s3-biz-text" class="s3-lang-quote">「外勤怕操作繁瑣、檢核不直覺，讓客戶等到不耐煩。」</div>
+              </div>
+
+              <div class="s3-pulse-bridge">
+                <div style="font-family:var(--font-mono); font-size:15px; color:var(--gold-bright); letter-spacing:0.15em;">PM / BA 轉譯</div>
+                <div class="s3-pulse-track"><div class="s3-pulse-beam"></div></div>
+                <div style="font-size:16px; color:var(--text-slate);">零落差對齊</div>
+              </div>
+
+              <div class="s3-lang-card tech">
+                <div class="s3-lang-tag highlight-cyan">TECHNICAL SPEC ｜ 系統架構與規格落地</div>
+                <div id="s3-tech-text" class="s3-lang-quote">簡化表單操作流程，設計前端直覺商品檢核與跨通路 API 規格。</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =====================================================
+             SLIDE 04: 版圖 PORTFOLIO (DATA TYPE)
+             ===================================================== -->
+        <section class="slide" data-slide="3">
+          <header class="slide-header reveal reveal-d1">
+            <div class="title-block">
+              <h1 class="page-title">版圖</h1>
+              <span class="page-tag">PORTFOLIO</span>
+            </div>
+            <p class="core-sentence">四年主導五大金融機構六項核心系統開發與維運，累計專案管理規模逾六千三百萬元。</p>
+          </header>
+
+          <div class="s4-body">
+            <div class="s4-filters reveal reveal-d2">
+              <div class="s4-filter-group">
+                <button class="btn-pill interactive active" data-pfilter="all">全部專案 (6,390萬)</button>
+                <button class="btn-pill interactive" data-pfilter="proposal">建議書系統</button>
+                <button class="btn-pill interactive" data-pfilter="api">行動投保與 API</button>
+                <button class="btn-pill interactive" data-pfilter="ops">保單健診維運</button>
+              </div>
+              <div class="s4-total-badge">TOTAL: NT$ 6,390 萬</div>
+            </div>
+
+            <div class="s4-grid reveal reveal-d3">
+              <div class="glass-card s4-charts-panel">
+                <div id="s4-bar-list" class="s4-bar-list"></div>
+              </div>
+
+              <div class="glass-card s4-detail-panel">
+                <div class="s4-donut-row">
+                  <svg width="164" height="164" viewBox="0 0 164 164" style="flex-shrink:0;">
+                    <circle cx="82" cy="82" r="64" fill="none" stroke="rgba(148,163,184,0.14)" stroke-width="16" />
+                    <circle id="s4-donut-ring" cx="82" cy="82" r="64" fill="none" stroke="#E5B869" stroke-width="16"
+                            stroke-linecap="round" stroke-dasharray="402" stroke-dashoffset="251"
+                            transform="rotate(-90 82 82)" style="transition: all 0.6s cubic-bezier(0.22,1,0.36,1);" />
+                    <text id="s4-donut-pct" x="82" y="88" text-anchor="middle" fill="#FFFFFF" font-family="Space Grotesk" font-size="28" font-weight="700">37.6%</text>
+                  </svg>
+                  <div>
+                    <div id="s4-detail-client" class="s4-detail-client">台新人壽</div>
+                    <div id="s4-detail-budget" class="s4-detail-budget">NT$ 2,400 萬（佔比 37.6%）</div>
+                  </div>
+                </div>
+
+                <div class="s4-meta-grid">
+                  <div class="s4-meta-box">
+                    <div class="s4-meta-label">專案範疇 SCOPE</div>
+                    <div id="s4-detail-scope" class="s4-meta-text">建議書新商品開發與優化 ＋ 行動投保系統串接 5 大外部金融通路</div>
+                  </div>
+                  <div class="s4-meta-box">
+                    <div class="s4-meta-label">關鍵方法 METHODOLOGY</div>
+                    <div id="s4-detail-method" class="s4-meta-text">WBS 多軌拆解、三方 API 規格對照表、週月會可視化風險看板</div>
+                  </div>
+                  <div class="s4-meta-box">
+                    <div class="s4-meta-label">代表成果 SIGNATURE RESULT</div>
+                    <div id="s4-detail-result" class="s4-meta-text">成功打通跨金控與證券通路生態圈，溝通磨合期縮短 30%+ 並準時交付</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =====================================================
+             SLIDE 05: 串接 INTEGRATION (DATA TYPE)
+             ===================================================== -->
+        <section class="slide" data-slide="4">
+          <header class="slide-header reveal reveal-d1">
+            <div class="title-block">
+              <h1 class="page-title">串接</h1>
+              <span class="page-tag">INTEGRATION</span>
+            </div>
+            <p class="core-sentence">主導兩千四百萬元級行動投保與建議書專案，同步打通五大外部金融通路生態圈。</p>
+          </header>
+
+          <div class="s5-body reveal reveal-d2">
+            <div class="glass-card s5-topology-card">
+              <div style="position:absolute; top:24px; left:30px; font-size:20px; font-weight:700; color:var(--gold-bright);">
+                <span data-client-key="taishin">台新人壽</span>｜行動投保跨機構 API 拓撲圖（點擊節點互動）
+              </div>
+              <svg id="s5-svg" width="100%" height="620" viewBox="0 0 1000 620">
+                <defs>
+                  <linearGradient id="linkGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#E5B869" />
+                    <stop offset="100%" stop-color="#38BDF8" />
+                  </linearGradient>
+                  <filter id="glow">
+                    <feGaussianBlur stdDeviation="4" result="coloredBlur"/>
+                    <feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge>
+                  </filter>
+                </defs>
+                <!-- Connection lines -->
+                <g id="s5-links"></g>
+                <!-- Center Hub -->
+                <g transform="translate(270, 310)">
+                  <circle r="118" fill="rgba(229,184,105,0.08)" stroke="rgba(229,184,105,0.35)" stroke-width="2" stroke-dasharray="8 6" />
+                  <circle r="96" fill="rgba(13,21,38,0.92)" stroke="#E5B869" stroke-width="3" filter="url(#glow)" />
+                  <text y="-16" text-anchor="middle" fill="#F7D794" font-size="22" font-weight="900">行動投保核心</text>
+                  <text y="16" text-anchor="middle" fill="#FFFFFF" font-family="Space Grotesk" font-size="26" font-weight="700">NT$ 2,400萬</text>
+                  <text y="44" text-anchor="middle" fill="#38BDF8" font-family="JetBrains Mono" font-size="14">API HUB / SSO</text>
+                </g>
+                <!-- 5 External Channel Nodes -->
+                <g id="s5-nodes"></g>
+              </svg>
+            </div>
+
+            <div class="glass-card s5-side-panel">
+              <div>
+                <div style="font-size:16px; font-family:var(--font-mono); color:var(--cyan); letter-spacing:0.12em; margin-bottom:12px;">WBS GOVERNANCE PHASES</div>
+                <div class="s5-wbs-list">
+                  <button class="s5-wbs-btn interactive active" data-wbs="0"><span>01 跨機構深度訪談</span><span style="color:var(--emerald);">100%</span></button>
+                  <button class="s5-wbs-btn interactive" data-wbs="1"><span>02 API 規格與資安收斂</span><span style="color:var(--emerald);">100%</span></button>
+                  <button class="s5-wbs-btn interactive" data-wbs="2"><span>03 五軌並行開發與控管</span><span style="color:var(--emerald);">100%</span></button>
+                  <button class="s5-wbs-btn interactive" data-wbs="3"><span>04 SIT / UAT 準時上線</span><span style="color:var(--emerald);">100%</span></button>
+                </div>
+              </div>
+
+              <div class="s5-info-box">
+                <div id="s5-info-title" style="font-size:24px; font-weight:800; color:var(--gold-bright); margin-bottom:10px;">01 跨機構深度訪談</div>
+                <p id="s5-info-desc" style="font-size:19px; color:#E2E8F0; line-height:1.55;">逐一訪談 5 大銀行與證券通路窗口，彙整各自資安規範、傳輸協定與客製要保書文件，消除多方各說各話的風險。</p>
+                <div style="margin-top:16px; display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:16px; color:var(--emerald);">
+                  <span>準時交付率：100%</span>
+                  <span>溝通摩擦：-30%+</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =====================================================
+             SLIDE 06: 無縫 SEAMLESS (CONTENT TYPE)
+             ===================================================== -->
+        <section class="slide" data-slide="5">
+          <header class="slide-header reveal reveal-d1">
+            <div class="title-block">
+              <h1 class="page-title">無縫</h1>
+              <span class="page-tag">SEAMLESS</span>
+            </div>
+            <p class="core-sentence">於<span data-client-key="esun">玉山人壽</span>品牌更名期間完成全系統 API 重建與資料移轉，達成零營運中斷無感切換。</p>
+          </header>
+
+          <div class="s6-body">
+            <div class="s6-hero-zero-wrap reveal reveal-d2">
+              <div class="s6-zero-num">0</div>
+              <div class="s6-zero-label">秒營運中斷</div>
+              <p class="s6-zero-sub">全系統前後台 UI 企業識別、資料庫欄位與所有外部 API 端點離峰平滑切換，第一線業務與客戶完全無感。</p>
+              <button id="s6-migrate-btn" class="btn-action emerald interactive">⚡ 啟動離峰切換模擬</button>
+            </div>
+
+            <div id="s6-sim-card" class="glass-card s6-sim-card reveal reveal-d3">
+              <div id="s6-brand-banner" class="s6-brand-banner">
+                <div>
+                  <div id="s6-env-tag" style="font-family:var(--font-mono); font-size:15px; color:#93C5FD; margin-bottom:6px;">CURRENT ARCHITECTURE ｜ 既有環境</div>
+                  <div id="s6-env-name" style="font-size:30px; font-weight:900; color:#FFFFFF;">原品牌深藍架構・舊 API 端點</div>
+                </div>
+                <div id="s6-env-badge" style="padding:8px 18px; border-radius:999px; background:rgba(59,130,246,0.25); color:#93C5FD; font-family:var(--font-mono); font-weight:700;">ONLINE</div>
+              </div>
+
+              <div>
+                <div style="display:flex; justify-content:space-between; margin-bottom:10px; font-family:var(--font-mono); font-size:15px; color:var(--text-slate);">
+                  <span>LIVE SYSTEM HEARTBEAT MONITOR</span>
+                  <span style="color:var(--emerald);">UPTIME 100.00%</span>
+                </div>
+                <canvas id="ecg-canvas" width="760" height="160"></canvas>
+              </div>
+
+              <div id="s6-status-strip" class="s6-status-strip">
+                <span>狀態：系統穩定運行中，待命執行離峰切換</span>
+                <span>稽核留痕 100%</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =====================================================
+             SLIDE 07: 精準 PRECISION (CONTENT TYPE)
+             ===================================================== -->
+        <section class="slide" data-slide="6">
+          <header class="slide-header reveal reveal-d1">
+            <div class="title-block">
+              <h1 class="page-title">精準</h1>
+              <span class="page-tag">PRECISION</span>
+            </div>
+            <p class="core-sentence">導入 Selenium 自動化測試驗證<span data-client-key="kgi">凱基人壽</span>複雜險種計算邏輯，讓品質與交期雙雙達標。</p>
+          </header>
+
+          <div class="s7-body">
+            <div class="s7-hero-metrics reveal reveal-d2">
+              <div class="glass-card s7-metric-card">
+                <div class="s7-big-num highlight-cyan">+40%</div>
+                <div>
+                  <div style="font-size:32px; font-weight:900; color:#FFFFFF; margin-bottom:8px;">測試效率躍升</div>
+                  <div style="font-size:20px; color:var(--text-slate); line-height:1.45;">將重複性人工費率核對轉化為自動化腳本，釋放人力專注高風險邊界案例。</div>
+                </div>
+              </div>
+              <div class="glass-card s7-metric-card">
+                <div class="s7-big-num highlight-emerald">100%</div>
+                <div>
+                  <div style="font-size:32px; font-weight:900; color:#FFFFFF; margin-bottom:8px;">合規準時交付</div>
+                  <div style="font-size:20px; color:var(--text-slate); line-height:1.45;">傳統與投資型保單試算全數通過 SIT / UAT 嚴格驗證，零法規爭議。</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="glass-card s7-scanner-card reveal reveal-d3">
+              <div class="s7-scanner-header">
+                <div>
+                  <div style="font-family:var(--font-mono); font-size:15px; color:var(--cyan); letter-spacing:0.14em;">SELENIUM IDE AUTOMATED VERIFICATION</div>
+                  <div style="font-size:26px; font-weight:800; color:#FFFFFF; margin-top:4px;">險種規則自動化掃描儀（人工數小時 → 自動化數秒完成）</div>
+                </div>
+                <button id="s7-scan-btn" class="btn-action cyan interactive">▶ 執行 Selenium 驗證腳本</button>
+              </div>
+
+              <div class="s7-blocks-grid" id="s7-blocks-grid">
+                <div class="s7-check-block" data-idx="0"><span class="s7-check-title">傳統壽險費率試算</span><span class="s7-check-badge">READY</span></div>
+                <div class="s7-check-block" data-idx="1"><span class="s7-check-title">投資型保單邏輯</span><span class="s7-check-badge">READY</span></div>
+                <div class="s7-check-block" data-idx="2"><span class="s7-check-title">主附約組合檢核</span><span class="s7-check-badge">READY</span></div>
+                <div class="s7-check-block" data-idx="3"><span class="s7-check-title">保費反推保額規則</span><span class="s7-check-badge">READY</span></div>
+                <div class="s7-check-block" data-idx="4"><span class="s7-check-title">WinMerge 版控比對</span><span class="s7-check-badge">READY</span></div>
+                <div class="s7-check-block" data-idx="5"><span class="s7-check-title">SIT / UAT 法規驗收</span><span class="s7-check-badge">READY</span></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =====================================================
+             SLIDE 08: 穩健 RESILIENCE (DATA TYPE)
+             ===================================================== -->
+        <section class="slide" data-slide="7">
+          <header class="slide-header reveal reveal-d1">
+            <div class="title-block">
+              <h1 class="page-title">穩健</h1>
+              <span class="page-tag">RESILIENCE</span>
+            </div>
+            <p class="core-sentence">從<span data-client-key="first">第一金人壽</span>九十九項商品現代化到<span data-client-key="fubon">富邦產險</span>保單健診高可用維運，展現全生命週期治理力。</p>
+          </header>
+
+          <div class="s8-body reveal reveal-d2">
+            <div class="s8-tab-bar">
+              <button class="btn-pill interactive active" data-s8tab="0">案例 A｜<span data-client-key="first">第一金人壽</span>：99 項商品現代化轉型 (NT$ 990萬)</button>
+              <button class="btn-pill interactive" data-s8tab="1">案例 B｜<span data-client-key="fubon">富邦產險</span>：保單健診維運與 CI/CD (NT$ 800萬)</button>
+            </div>
+
+            <!-- Tab 0: First Life 99 Products -->
+            <div id="s8-panel-0" class="glass-card s8-panel active">
+              <div>
+                <div style="font-size:26px; font-weight:800; color:var(--gold-bright); margin-bottom:24px;">初期上架 99 項商品結構分布（Excel 轉現代化 Web 系統）</div>
+                <div class="s8-prod-row">
+                  <div class="s8-prod-head"><span>保障型商品</span><span class="highlight-gold">40 項 (40.4%)</span></div>
+                  <div class="s8-prod-track"><div class="s8-prod-fill" style="width:40.4%; background:linear-gradient(90deg,#E5B869,#F7D794);"></div></div>
+                </div>
+                <div class="s8-prod-row">
+                  <div class="s8-prod-head"><span>利率變動型商品</span><span class="highlight-cyan">20 項 (20.2%)</span></div>
+                  <div class="s8-prod-track"><div class="s8-prod-fill" style="width:20.2%; background:linear-gradient(90deg,#0284C7,#38BDF8);"></div></div>
+                </div>
+                <div class="s8-prod-row">
+                  <div class="s8-prod-head"><span>投資型壽險</span><span class="highlight-emerald">19 項 (19.2%)</span></div>
+                  <div class="s8-prod-track"><div class="s8-prod-fill" style="width:19.2%; background:linear-gradient(90deg,#059669,#34D399);"></div></div>
+                </div>
+                <div class="s8-prod-row">
+                  <div class="s8-prod-head"><span>投資型年金</span><span style="color:#A78BFA;">18 項 (18.2%)</span></div>
+                  <div class="s8-prod-track"><div class="s8-prod-fill" style="width:18.2%; background:linear-gradient(90deg,#7C3AED,#A78BFA);"></div></div>
+                </div>
+                <div class="s8-prod-row" style="margin-bottom:0;">
+                  <div class="s8-prod-head"><span>貸款衍生商品</span><span style="color:#94A3B8;">2 項 (2.0%)</span></div>
+                  <div class="s8-prod-track"><div class="s8-prod-fill" style="width:5%; background:#64748B;"></div></div>
+                </div>
+              </div>
+
+              <div style="padding:32px; border-radius:18px; background:rgba(6,10,18,0.62); border:1px solid rgba(229,184,105,0.24);">
+                <div style="font-family:var(--font-mono); font-size:15px; color:var(--cyan); margin-bottom:12px;">MODERNIZATION IMPACT</div>
+                <div style="font-size:30px; font-weight:900; color:#FFFFFF; margin-bottom:16px;">公股金控高合規轉型</div>
+                <p style="font-size:20px; color:#E2E8F0; line-height:1.65; margin-bottom:24px;">逐部門訪談釐清複雜權限層級，將傳統 Excel 試算表轉化為高可讀性 SRS 與視覺化線稿，順利通過層層簽核並贏得長期維護合約。</p>
+                <div style="display:flex; gap:16px;">
+                  <div style="flex:1; padding:16px; border-radius:12px; background:rgba(229,184,105,0.1); text-align:center;">
+                    <div style="font-family:var(--font-display); font-size:36px; font-weight:700; color:var(--gold-bright);">99 項</div>
+                    <div style="font-size:15px; color:var(--text-slate);">商品一次上線</div>
+                  </div>
+                  <div style="flex:1; padding:16px; border-radius:12px; background:rgba(52,211,153,0.1); text-align:center;">
+                    <div style="font-family:var(--font-display); font-size:36px; font-weight:700; color:var(--emerald);">高分驗收</div>
+                    <div style="font-size:15px; color:var(--text-slate);">續簽長期維運</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tab 1: Fubon SLA & CI/CD -->
+            <div id="s8-panel-1" class="glass-card s8-panel">
+              <div>
+                <div style="font-size:26px; font-weight:800; color:var(--emerald); margin-bottom:18px;">導入 SQL 根因分析 ＋ Jenkins CI/CD 前後效能對比</div>
+                <svg width="100%" height="340" viewBox="0 0 820 340">
+                  <line x1="60" y1="280" x2="780" y2="280" stroke="rgba(148,163,184,0.25)" stroke-width="2" />
+                  <line x1="60" y1="60" x2="780" y2="60" stroke="rgba(148,163,184,0.1)" stroke-dasharray="6 6" />
+                  <!-- SLA Curve -->
+                  <path d="M 90 140 Q 260 120, 420 82 T 750 68" fill="none" stroke="#34D399" stroke-width="5" stroke-linecap="round" />
+                  <circle cx="90" cy="140" r="7" fill="#34D399" />
+                  <circle cx="420" cy="82" r="7" fill="#34D399" />
+                  <circle cx="750" cy="68" r="9" fill="#34D399" />
+                  <text x="750" y="46" text-anchor="end" fill="#34D399" font-family="Space Grotesk" font-size="22" font-weight="700">系統可用率 SLA 99.4%+</text>
+                  <!-- Error Rate Curve -->
+                  <path d="M 90 185 Q 260 215, 420 250 T 750 268" fill="none" stroke="#38BDF8" stroke-width="5" stroke-linecap="round" />
+                  <circle cx="90" cy="185" r="7" fill="#38BDF8" />
+                  <circle cx="420" cy="250" r="7" fill="#38BDF8" />
+                  <circle cx="750" cy="268" r="9" fill="#38BDF8" />
+                  <text x="750" y="246" text-anchor="end" fill="#38BDF8" font-family="Space Grotesk" font-size="20" font-weight="700">人工部署失誤率大幅驟降</text>
+                  <text x="90" y="314" text-anchor="middle" fill="#94A3B8" font-size="16">導入前（人工部署）</text>
+                  <text x="420" y="314" text-anchor="middle" fill="#94A3B8" font-size="16">建立 CR 優先權與 SQL 排查</text>
+                  <text x="750" y="314" text-anchor="middle" fill="#94A3B8" font-size="16">Jenkins CI/CD 穩定維運</text>
+                </svg>
+              </div>
+
+              <div style="padding:32px; border-radius:18px; background:rgba(6,10,18,0.62); border:1px solid rgba(52,211,153,0.28);">
+                <div style="font-family:var(--font-mono); font-size:15px; color:var(--emerald); margin-bottom:12px;">OPERATIONAL EXCELLENCE</div>
+                <div style="font-size:30px; font-weight:900; color:#FFFFFF; margin-bottom:16px;">高可用維運與續約信任</div>
+                <p style="font-size:20px; color:#E2E8F0; line-height:1.65;">運用 SQL 精準定位異常根因、建立 CR 變更請求優先權矩陣，並以透明維運報表建立長期信任，成功促成年度維護合約續約。</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =====================================================
+             SLIDE 09: 武庫 ARSENAL (DATA TYPE)
+             ===================================================== -->
+        <section class="slide" data-slide="8">
+          <header class="slide-header reveal reveal-d1">
+            <div class="title-block">
+              <h1 class="page-title">武庫</h1>
+              <span class="page-tag">ARSENAL</span>
+            </div>
+            <p class="core-sentence">以 PMP 國際專案治理、五張金融保險證照與數據技術棧，構築不可替代的六維實力。</p>
+          </header>
+
+          <div class="s9-body reveal reveal-d2">
+            <div class="glass-card s9-radar-card">
+              <svg id="s9-radar-svg" width="580" height="540" viewBox="0 0 580 540"></svg>
+            </div>
+
+            <div class="s9-right-col">
+              <div class="glass-card s9-axis-detail">
+                <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:14px;">
+                  <div id="s9-axis-title" style="font-size:38px; font-weight:900; color:#FFFFFF;">金融保險 Domain</div>
+                  <div id="s9-axis-score" style="font-family:var(--font-display); font-size:46px; font-weight:700; color:var(--gold-bright);">98 / 100</div>
+                </div>
+                <p id="s9-axis-desc" style="font-size:22px; color:#E2E8F0; line-height:1.6; margin-bottom:22px;">深耕壽險、產險及投資型保單商品線逾 11 年，精通建議書系統、行動投保、保單健診、核保理賠流程與金融法規遵循。</p>
+                <div id="s9-axis-tags" style="display:flex; flex-wrap:wrap; gap:10px;"></div>
+              </div>
+
+              <div class="s9-certs-strip">
+                <div class="s9-cert-card">
+                  <div style="font-family:var(--font-mono); font-size:14px; color:var(--gold-bright); margin-bottom:6px;">PMI 國際認證</div>
+                  <div style="font-size:21px; font-weight:800; color:#FFFFFF;">PMP 專案管理師</div>
+                  <div style="font-size:15px; color:var(--text-slate); margin-top:4px;">2025 – 2028 有效</div>
+                </div>
+                <div class="s9-cert-card">
+                  <div style="font-family:var(--font-mono); font-size:14px; color:var(--cyan); margin-bottom:6px;">金管會 / 公會全證照</div>
+                  <div style="font-size:21px; font-weight:800; color:#FFFFFF;">5 張金融保險證照</div>
+                  <div style="font-size:15px; color:var(--text-slate); margin-top:4px;">人身・外幣・投資・產險</div>
+                </div>
+                <div class="s9-cert-card">
+                  <div style="font-family:var(--font-mono); font-size:14px; color:var(--emerald); margin-bottom:6px;">GOOGLE AI 雙證書</div>
+                  <div style="font-size:21px; font-weight:800; color:#FFFFFF;">生成式 AI 賦能</div>
+                  <div style="font-size:15px; color:var(--text-slate); margin-top:4px;">94分 / 83分 (2026/02)</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =====================================================
+             SLIDE 10: 藍圖 ROADMAP (DATA TYPE)
+             ===================================================== -->
+        <section class="slide" data-slide="9">
+          <header class="slide-header reveal reveal-d1">
+            <div class="title-block">
+              <h1 class="page-title">藍圖</h1>
+              <span class="page-tag">ROADMAP</span>
+            </div>
+            <p class="core-sentence">從三個月快速融入到三年後引領保險科技產品，規劃清晰且持續擴大的組織貢獻曲線。</p>
+          </header>
+
+          <div class="s10-body reveal reveal-d2">
+            <div class="glass-card s10-curve-card">
+              <svg id="s10-svg" width="100%" height="360" viewBox="0 0 1660 360">
+                <defs>
+                  <linearGradient id="rmGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#E5B869" />
+                    <stop offset="50%" stop-color="#38BDF8" />
+                    <stop offset="100%" stop-color="#34D399" />
+                  </linearGradient>
+                </defs>
+                <!-- Subtle grid -->
+                <line x1="80" y1="300" x2="1580" y2="300" stroke="rgba(148,163,184,0.2)" stroke-width="2" />
+                <path d="M 180 270 C 480 260, 620 205, 830 160 C 1060 112, 1260 85, 1480 56" fill="none" stroke="url(#rmGrad)" stroke-width="6" stroke-linecap="round" />
+                <!-- Moving luminous orb -->
+                <circle id="s10-orb" cx="180" cy="270" r="18" fill="#F7D794" opacity="0.32" style="transition: all 0.55s cubic-bezier(0.22,1,0.36,1);" />
+                <!-- Clickable Anchors -->
+                <g class="s10-anchor interactive" data-rm="0" transform="translate(180,270)">
+                  <circle r="11" fill="#060A12" stroke="#E5B869" stroke-width="4" />
+                  <text y="42" text-anchor="middle" fill="#FFFFFF" font-size="22" font-weight="800">0–3 個月</text>
+                  <text y="-26" text-anchor="middle" fill="#E5B869" font-size="18" font-weight="700">融入對齊</text>
+                </g>
+                <g class="s10-anchor interactive" data-rm="1" transform="translate(610,205)">
+                  <circle r="11" fill="#060A12" stroke="#38BDF8" stroke-width="4" />
+                  <text y="42" text-anchor="middle" fill="#FFFFFF" font-size="22" font-weight="800">6 個月</text>
+                  <text y="-26" text-anchor="middle" fill="#38BDF8" font-size="18" font-weight="700">獨立擔當</text>
+                </g>
+                <g class="s10-anchor interactive" data-rm="2" transform="translate(1050,115)">
+                  <circle r="11" fill="#060A12" stroke="#38BDF8" stroke-width="4" />
+                  <text y="42" text-anchor="middle" fill="#FFFFFF" font-size="22" font-weight="800">1–2 年</text>
+                  <text y="-26" text-anchor="middle" fill="#38BDF8" font-size="18" font-weight="700">規模賦能</text>
+                </g>
+                <g class="s10-anchor interactive" data-rm="3" transform="translate(1480,56)">
+                  <circle r="11" fill="#060A12" stroke="#34D399" stroke-width="4" />
+                  <text y="42" text-anchor="middle" fill="#FFFFFF" font-size="22" font-weight="800">3 年後</text>
+                  <text y="-26" text-anchor="middle" fill="#34D399" font-size="18" font-weight="700">產品領航</text>
+                </g>
+              </svg>
+            </div>
+
+            <div class="s10-bottom-grid">
+              <div class="glass-card s10-detail-card">
+                <div id="s10-phase-tag" style="font-family:var(--font-mono); font-size:16px; color:var(--gold-bright); margin-bottom:8px;">PHASE 01 ｜ 0–3 個月</div>
+                <div id="s10-phase-title" style="font-size:34px; font-weight:900; color:#FFFFFF; margin-bottom:12px;">快速融入與系統對齊</div>
+                <p id="s10-phase-desc" style="font-size:21px; color:#E2E8F0; line-height:1.6;">熟悉公司金融產品線與核心系統架構，建立與業務、RD、QA 及法遵團隊的順暢協作節奏。</p>
+              </div>
+
+              <div class="glass-card s10-meters-card">
+                <div>
+                  <div style="display:flex; justify-content:space-between; font-size:18px; font-weight:700; margin-bottom:8px;">
+                    <span>專案影響力範疇 Scope Impact</span>
+                    <span id="s10-m1-val" class="highlight-gold">35%</span>
+                  </div>
+                  <div class="s4-bar-track"><div id="s10-m1-bar" class="s4-bar-fill" style="width:35%; background:linear-gradient(90deg,#E5B869,#F7D794);"></div></div>
+                </div>
+                <div>
+                  <div style="display:flex; justify-content:space-between; font-size:18px; font-weight:700; margin-bottom:8px;">
+                    <span>規模化敏捷治理 Agile Maturity</span>
+                    <span id="s10-m2-val" class="highlight-cyan">45%</span>
+                  </div>
+                  <div class="s4-bar-track"><div id="s10-m2-bar" class="s4-bar-fill" style="width:45%; background:linear-gradient(90deg,#0284C7,#38BDF8);"></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =====================================================
+             SLIDE 11: 託付 COMMITMENT (CONTENT TYPE)
+             ===================================================== -->
+        <section class="slide" data-slide="10">
+          <header class="slide-header reveal reveal-d1">
+            <div class="title-block">
+              <h1 class="page-title">託付</h1>
+              <span class="page-tag">COMMITMENT</span>
+            </div>
+            <p class="core-sentence">把每一次系統交付都做到提前、合規、令人信賴，成為金融科技轉型路上最值得託付的夥伴。</p>
+          </header>
+
+          <div class="s11-body">
+            <div class="s11-quote reveal reveal-d2">
+              把每一次系統交付都做到<br />
+              <span class="highlight-gold">提前</span>、<span class="highlight-emerald">合規</span>、<span class="highlight-cyan">令人信賴</span>。
+            </div>
+
+            <div class="s11-rhythm-strip reveal reveal-d3">
+              <span>🏋️ 健身</span><span>・</span>
+              <span>⛰️ 爬山</span><span>・</span>
+              <span>🏀 籃球</span><span>・</span>
+              <span>📖 閱讀</span><span>・</span>
+              <span>🍳 烹飪</span>
+              <span style="color:var(--gold-bright); margin-left:10px;">— 用規律節奏駕馭高壓專案</span>
+            </div>
+
+            <div class="glass-card s11-contact-bar reveal reveal-d4 interactive">
+              <div class="s11-contact-info">
+                <span>黃志威 Eric Huang</span>
+                <div class="s11-divider"></div>
+                <span style="font-family:var(--font-mono); color:var(--gold-bright);">0902-307-659</span>
+                <div class="s11-divider"></div>
+                <span style="font-family:var(--font-mono); color:var(--cyan);">joey80615@gmail.com</span>
+                <div class="s11-divider"></div>
+                <span style="color:var(--text-slate);">台北市信義區</span>
+              </div>
+              <div style="display:flex; gap:12px; margin-left:12px;">
+                <button class="btn-pill interactive" onclick="copyText('0902-307-659', '電話號碼已複製')">複製電話</button>
+                <button class="btn-pill interactive" onclick="copyText('joey80615@gmail.com', '電子信箱已複製')">複製信箱</button>
+                <button class="btn-action interactive" style="padding:12px 24px; font-size:18px;" onclick="goToSlide(0)">↺ 重播簡報</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- Subtle Bottom-Left HUD -->
+      <div id="hud-bottom-left" class="interactive">
+        <button id="nda-toggle-btn" class="nda-toggle interactive" title="切換客戶名稱顯示模式">
+          <span class="nda-dot"></span>
+          <span id="nda-label">客戶實名</span>
+        </button>
+        <span class="key-hint">Space / ← → / Click</span>
+      </div>
+
+      <!-- Crisp Bottom-Right Page Number -->
+      <div id="page-counter">01 <span class="total">/ 11</span></div>
+
+      <!-- Sleek 3px Cinema Timeline Bar -->
+      <div id="timeline-bar-track"><div id="timeline-bar-fill"></div></div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. STAGE PROPORTIONAL SCALING (1920x1080, ZERO SCROLLBARS)
+       ========================================================================= */
+    const stage = document.getElementById('stage');
+    function scaleStage() {
+      const scale = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+      stage.style.transform = `scale(${scale})`;
+    }
+    window.addEventListener('resize', scaleStage);
+    scaleStage();
+
+    /* =========================================================================
+       2. NDA CLIENT-NAME MASKING ENGINE
+       ========================================================================= */
+    let isNdaMasked = false;
+    const CLIENT_NAMES = {
+      taishin: { real: '台新人壽', masked: '台O人壽' },
+      esun:    { real: '玉山人壽', masked: '玉O人壽' },
+      kgi:     { real: '凱基人壽', masked: '凱O人壽' },
+      first:   { real: '第一金人壽', masked: '第O金人壽' },
+      fubon:   { real: '富邦產險', masked: '富O保險' }
+    };
+
+    function getClientName(key) {
+      return isNdaMasked ? CLIENT_NAMES[key].masked : CLIENT_NAMES[key].real;
+    }
+
+    function applyNdaNames() {
+      document.querySelectorAll('[data-client-key]').forEach(el => {
+        el.textContent = getClientName(el.getAttribute('data-client-key'));
+      });
+      renderPortfolioBars();
+      updatePortfolioDetail(activeProjectIndex);
+    }
+
+    const ndaBtn = document.getElementById('nda-toggle-btn');
+    const ndaLabel = document.getElementById('nda-label');
+    ndaBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      isNdaMasked = !isNdaMasked;
+      ndaBtn.classList.toggle('masked', isNdaMasked);
+      ndaLabel.textContent = isNdaMasked ? 'NDA 遮罩' : '客戶實名';
+      applyNdaNames();
+    });
+
+    /* =========================================================================
+       3. SLIDE NAVIGATION & INTERACTIVE PROTECTION
+       ========================================================================= */
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const totalSlides = slides.length;
+    let currentSlide = 0;
+    let isTransitioning = false;
+    const pageCounter = document.getElementById('page-counter');
+    const timelineFill = document.getElementById('timeline-bar-fill');
+
+    function goToSlide(targetIndex) {
+      if (targetIndex < 0 || targetIndex >= totalSlides || targetIndex === currentSlide || isTransitioning) return;
+      isTransitioning = true;
+      const direction = targetIndex > currentSlide ? 'next' : 'prev';
+      const outgoing = slides[currentSlide];
+      const incoming = slides[targetIndex];
+
+      outgoing.classList.remove('active');
+      outgoing.classList.add(direction === 'next' ? 'leaving-next' : 'leaving-prev');
+
+      currentSlide = targetIndex;
+      incoming.classList.remove('leaving-next', 'leaving-prev');
+      incoming.classList.add('active');
+
+      // Update HUD
+      const numStr = String(currentSlide + 1).padStart(2, '0');
+      pageCounter.innerHTML = `${numStr} <span class="total">/ ${totalSlides}</span>`;
+      timelineFill.style.width = `${((currentSlide + 1) / totalSlides) * 100}%`;
+
+      // Trigger 3D particle morph & camera warp
+      triggerParticleFormation(currentSlide);
+
+      // Slide-specific entrance triggers
+      if (currentSlide === 0) runCountUps();
+      if (currentSlide === 5) startEcgAnimation();
+
+      setTimeout(() => {
+        outgoing.classList.remove('leaving-next', 'leaving-prev');
+        isTransitioning = false;
+      }, 720);
+    }
+
+    function nextSlide() { if (currentSlide < totalSlides - 1) goToSlide(currentSlide + 1); }
+    function prevSlide() { if (currentSlide > 0) goToSlide(currentSlide - 1); }
+
+    // Keyboard Controls
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space' || e.code === 'ArrowRight') {
+        e.preventDefault();
+        nextSlide();
+      } else if (e.code === 'ArrowLeft') {
+        e.preventDefault();
+        prevSlide();
+      }
+    });
+
+    // Global Click-to-Advance with strict Interactive Protection
+    stage.addEventListener('click', (e) => {
+      if (e.target.closest('.interactive, button, a, input, [data-interactive], svg [data-interactive]')) {
+        return;
+      }
+      nextSlide();
+    });
+
+    /* =========================================================================
+       4. COUNT-UP ANIMATION (SLIDE 1)
+       ========================================================================= */
+    function runCountUps() {
+      document.querySelectorAll('.countup').forEach(el => {
+        const target = parseInt(el.dataset.target, 10);
+        const suffix = el.dataset.suffix || '';
+        const duration = 1100;
+        const startTime = performance.now();
+        function step(now) {
+          const progress = Math.min((now - startTime) / duration, 1);
+          const eased = 1 - Math.pow(1 - progress, 3);
+          const val = Math.floor(eased * target);
+          el.textContent = (target >= 1000 ? val.toLocaleString() : val) + suffix;
+          if (progress < 1) requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+      });
+    }
+
+    /* =========================================================================
+       5. SLIDE 2: INTERACTIVE DUAL-TRACK CAREER TIMELINE
+       ========================================================================= */
+    const MILESTONES = [
+      {
+        title: '私立淡江大學',
+        role: '統計科學學系 學士｜2009/09 – 2013/06',
+        desc: '建立紮實的機率統計、量化模型與資料分析根基，成為日後轉譯複雜保單費率邏輯與 SQL 數據決策的核心底氣。',
+        kpi: '4 年',
+        kpiLabel: '統計量化與邏輯思維訓練',
+        pct: 20, lineX: 210
+      },
+      {
+        title: '南山人壽保險股份有限公司',
+        role: '業務主任（金融保險業務主管）｜2015/04 – 2022/07',
+        desc: '帶領 5–8 人業務團隊並建立培訓 SOP，進行數百場客戶保障缺口訪談、統籌 50–200 人大型活動，榮獲 MDRT 百萬圓桌會員頂尖榮譽。',
+        kpi: 'MDRT',
+        kpiLabel: '百萬圓桌會員・深耕保險逾 11 年',
+        pct: 45, lineX: 520
+      },
+      {
+        title: '昇華科技股份有限公司',
+        role: '產品／專案經理（PM / BA / SA）｜2022/08 – 至今',
+        desc: '主導 6 大壽產險核心系統專案，橫跨建議書系統、行動投保與保單健診，累計管理規模突破 NT$ 6,300 萬，精通 SDLC 全流程與跨部門高階利害關係人治理。',
+        kpi: 'NT$ 6,300萬+',
+        kpiLabel: '千萬元級核心系統交付實績',
+        pct: 70, lineX: 830
+      },
+      {
+        title: 'PMI 國際專案管理師認證',
+        role: 'Project Management Professional (PMP)｜2025/06 取得',
+        desc: '正式取得國際最高專案管理標準認證（效期至 2028/06），將敏捷與傳統混合治理落實於大型金融專案的範疇、預算與風險控管。',
+        kpi: 'PMP',
+        kpiLabel: '國際專案治理標準認證',
+        pct: 88, lineX: 1180
+      },
+      {
+        title: 'Google 生成式 AI 雙認證',
+        role: 'AI for K12 (94分) & Generative AI (83分)｜2026/02',
+        desc: '積極擁抱生成式 AI 浪潮，將 AI 工具導入需求訪談整理、規格文件優化與自動化工作流，持續放大團隊生產力。',
+        kpi: '94 分',
+        kpiLabel: 'Google AI 雙證書高分通過',
+        pct: 100, lineX: 1600
+      }
+    ];
+
+    document.querySelectorAll('.s2-node').forEach(node => {
+      node.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const idx = parseInt(node.dataset.milestone, 10);
+        document.querySelectorAll('.s2-node').forEach(n => n.classList.remove('active'));
+        node.classList.add('active');
+        const m = MILESTONES[idx];
+        document.getElementById('s2-spot-title').textContent = m.title;
+        document.getElementById('s2-spot-role').textContent = m.role;
+        document.getElementById('s2-spot-desc').textContent = m.desc;
+        document.getElementById('s2-spot-kpi-num').textContent = m.kpi;
+        document.getElementById('s2-spot-kpi-label').textContent = m.kpiLabel;
+        document.getElementById('s2-arc-pct').textContent = m.pct + '%';
+        document.getElementById('s2-arc-ring').style.strokeDashoffset = 603 - (603 * m.pct / 100);
+        document.getElementById('s2-progress-line').setAttribute('x2', m.lineX);
+      });
+    });
+
+    /* =========================================================================
+       6. SLIDE 3: BILINGUAL TRANSLATOR INTERACTIVE SCENARIOS
+       ========================================================================= */
+    const SCENARIOS = [
+      {
+        biz: '「外勤怕操作繁瑣、檢核不直覺，讓客戶等到不耐煩。」',
+        tech: '簡化表單操作流程，設計前端直覺商品檢核與跨通路 API 規格。'
+      },
+      {
+        biz: '「保單條款與費率只要算錯一塊錢，就會引發理賠爭議。」',
+        tech: '逐條拆解險種判斷樹，導入 Selenium 自動化腳本取代人工核對。'
+      },
+      {
+        biz: '「系統改版絕不能讓第一線同仁無所適從、客訴電話爆量。」',
+        tech: '規劃離峰分階段切換、全系統 API 盤點與 100% 異動稽核軌跡。'
+      }
+    ];
+
+    document.querySelectorAll('[data-scenario]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        document.querySelectorAll('[data-scenario]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const s = SCENARIOS[parseInt(btn.dataset.scenario, 10)];
+        document.getElementById('s3-biz-text').textContent = s.biz;
+        document.getElementById('s3-tech-text').textContent = s.tech;
+      });
+    });
+
+    /* =========================================================================
+       7. SLIDE 4: INTERACTIVE PORTFOLIO DASHBOARD (NT$ 6,390萬)
+       ========================================================================= */
+    const PROJECTS = [
+      {
+        key: 'taishin', budget: 2400, pct: 37.6, cats: ['all', 'proposal', 'api'],
+        color: 'linear-gradient(90deg, #E5B869, #F7D794)', hex: '#E5B869',
+        scope: '建議書新商品開發與優化 ＋ 行動投保系統串接 5 大外部金融通路',
+        method: 'WBS 多軌拆解、三方 API 規格對照表、週月會可視化風險看板',
+        result: '成功打通跨金控與證券通路生態圈，溝通磨合期縮短 30%+ 並準時交付'
+      },
+      {
+        key: 'esun', budget: 1200, pct: 18.8, cats: ['all', 'proposal', 'api'],
+        color: 'linear-gradient(90deg, #0284C7, #38BDF8)', hex: '#38BDF8',
+        scope: '前後台建議書系統持續開發維護 ＋ 品牌更名全系統 API 重新串接',
+        method: 'API 欄位全盤點、離峰分階段切換計畫、嚴格異動範疇與稽核控管',
+        result: '達成 0 秒營運中斷的品牌無感切換，建立標準化維運 SOP'
+      },
+      {
+        key: 'kgi', budget: 1000, pct: 15.6, cats: ['all', 'proposal'],
+        color: 'linear-gradient(90deg, #059669, #34D399)', hex: '#34D399',
+        scope: '傳統與投資型前後台建議書系統開發 ＋ 複雜險種計算邏輯驗證',
+        method: '拆解險種判斷樹、導入 Selenium IDE 自動化測試與 WinMerge 版控',
+        result: '測試效率躍升 +40%，100% 符合金融法規要求並通過 SIT/UAT 驗收'
+      },
+      {
+        key: 'first', budget: 990, pct: 15.5, cats: ['all', 'proposal'],
+        color: 'linear-gradient(90deg, #6366F1, #818CF8)', hex: '#818CF8',
+        scope: '公股金控舊有 Excel 轉現代化 Web 建議書系統（初期上架 99 項商品）',
+        method: '逐部門權限訪談、高可讀性 SRS 規格書與視覺化線稿、里程碑治理',
+        result: '統合多部門與無經驗使用者意見，獲客戶高分認可並續簽長期維護約'
+      },
+      {
+        key: 'fubon', budget: 800, pct: 12.5, cats: ['all', 'ops'],
+        color: 'linear-gradient(90deg, #D97706, #FBBF24)', hex: '#FBBF24',
+        scope: '保單健診系統維運治理、CR 變更請求管理與自動化部署流程建置',
+        method: 'SQL 異常根因分析、CR 優先權評估矩陣、Jenkins CI/CD 持續交付',
+        result: '系統可用率 SLA 達 99.4%+，人工部署失誤大幅驟降並成功續約'
+      }
+    ];
+
+    let activeProjectFilter = 'all';
+    let activeProjectIndex = 0;
+
+    function renderPortfolioBars() {
+      const container = document.getElementById('s4-bar-list');
+      container.innerHTML = '';
+      PROJECTS.forEach((p, idx) => {
+        const visible = p.cats.includes(activeProjectFilter);
+        const item = document.createElement('div');
+        item.className = `s4-bar-item interactive ${idx === activeProjectIndex ? 'active' : ''} ${!visible ? 'dimmed' : ''}`;
+        item.innerHTML = `
+          <div class="s4-bar-top">
+            <span class="s4-bar-name">${getClientName(p.key)}</span>
+            <span class="s4-bar-val">NT$ ${p.budget.toLocaleString()} 萬</span>
+          </div>
+          <div class="s4-bar-track">
+            <div class="s4-bar-fill" style="width:${(p.budget / 2400) * 100}%; background:${p.color};"></div>
+          </div>
+        `;
+        item.addEventListener('click', (e) => {
+          e.stopPropagation();
+          activeProjectIndex = idx;
+          renderPortfolioBars();
+          updatePortfolioDetail(idx);
+        });
+        container.appendChild(item);
+      });
+    }
+
+    function updatePortfolioDetail(idx) {
+      const p = PROJECTS[idx];
+      document.getElementById('s4-detail-client').textContent = getClientName(p.key);
+      document.getElementById('s4-detail-budget').textContent = `NT$ ${p.budget.toLocaleString()} 萬（佔比 ${p.pct}%）`;
+      document.getElementById('s4-detail-scope').textContent = p.scope;
+      document.getElementById('s4-detail-method').textContent = p.method;
+      document.getElementById('s4-detail-result').textContent = p.result;
+      document.getElementById('s4-donut-pct').textContent = p.pct + '%';
+      const ring = document.getElementById('s4-donut-ring');
+      ring.style.stroke = p.hex;
+      ring.style.strokeDashoffset = 402 - (402 * p.pct / 100);
+    }
+
+    document.querySelectorAll('[data-pfilter]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        document.querySelectorAll('[data-pfilter]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeProjectFilter = btn.dataset.pfilter;
+        const firstMatch = PROJECTS.findIndex(p => p.cats.includes(activeProjectFilter));
+        if (firstMatch !== -1) activeProjectIndex = firstMatch;
+        renderPortfolioBars();
+        updatePortfolioDetail(activeProjectIndex);
+      });
+    });
+
+    renderPortfolioBars();
+    updatePortfolioDetail(0);
+
+    /* =========================================================================
+       8. SLIDE 5: 5-CHANNEL API TOPOLOGY & WBS
+       ========================================================================= */
+    const CHANNELS = [
+      { name: '外銀通路 A', y: 90,  desc: '完成 Token 驗證、SSO 代登與加密要保書 PDF 傳輸介接。' },
+      { name: '外銀通路 B', y: 200, desc: '對齊銀行專屬資安弱掃標準，建立簽署狀態即時回傳機制。' },
+      { name: '外銀通路 C', y: 310, desc: '整合主約保費試算檢核 API 與簽署異常批次排程處理。' },
+      { name: '外銀通路 D', y: 420, desc: '客製外幣與傳統商品要保書套印規則，縮短通路開通時程。' },
+      { name: '證券 / 經代通路', y: 530, desc: '串接多元經代與證券行動投保生態圈，大幅提升外部投保效率。' }
+    ];
+
+    const WBS_PHASES = [
+      { title: '01 跨機構深度訪談', desc: '逐一訪談 5 大銀行與證券通路窗口，彙整各自資安規範、傳輸協定與客製要保書文件，消除多方各說各話的風險。' },
+      { title: '02 API 規格與資安收斂', desc: '撰寫高可讀性 API 對應 SPEC 串接文件與「業務—技術」對照表，提前排除三方介接欄位落差。' },
+      { title: '03 五軌並行開發與控管', desc: '運用 WBS 精細拆解 150+ 項工作包，搭配週月會可視化風險看板，確保 5 條通路同步開發不失控。' },
+      { title: '04 SIT / UAT 準時上線', desc: '統籌 APP 打包、弱掃壓測與 Pre-UAT / UAT 驗證，達成 100% 準時交付並獲客戶高層高度肯定。' }
+    ];
+
+    function buildTopology() {
+      const linksG = document.getElementById('s5-links');
+      const nodesG = document.getElementById('s5-nodes');
+      linksG.innerHTML = '';
+      nodesG.innerHTML = '';
+
+      CHANNELS.forEach((ch, i) => {
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', `M 366 310 C 520 310, 560 ${ch.y}, 700 ${ch.y}`);
+        path.setAttribute('fill', 'none');
+        path.setAttribute('stroke', 'url(#linkGrad)');
+        path.setAttribute('stroke-width', '3');
+        path.setAttribute('stroke-opacity', '0.55');
+        path.setAttribute('id', `s5-link-${i}`);
+        linksG.appendChild(path);
+
+        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        g.setAttribute('transform', `translate(700, ${ch.y - 28})`);
+        g.setAttribute('class', 'interactive');
+        g.setAttribute('data-interactive', 'true');
+        g.innerHTML = `
+          <rect width="230" height="56" rx="14" fill="rgba(13,21,38,0.9)" stroke="#38BDF8" stroke-width="2" />
+          <text x="115" y="35" text-anchor="middle" fill="#FFFFFF" font-size="20" font-weight="700">${ch.name}</text>
+        `;
+        g.addEventListener('click', (e) => {
+          e.stopPropagation();
+          document.querySelectorAll('#s5-links path').forEach(p => { p.setAttribute('stroke-width', '2.5'); p.setAttribute('stroke-opacity', '0.35'); });
+          path.setAttribute('stroke-width', '6');
+          path.setAttribute('stroke-opacity', '1');
+          document.getElementById('s5-info-title').textContent = ch.name + '｜API 串接實績';
+          document.getElementById('s5-info-desc').textContent = ch.desc;
+        });
+        nodesG.appendChild(g);
+      });
+    }
+    buildTopology();
+
+    document.querySelectorAll('.s5-wbs-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        document.querySelectorAll('.s5-wbs-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const p = WBS_PHASES[parseInt(btn.dataset.wbs, 10)];
+        document.getElementById('s5-info-title').textContent = p.title;
+        document.getElementById('s5-info-desc').textContent = p.desc;
+        document.querySelectorAll('#s5-links path').forEach(l => { l.setAttribute('stroke-width', '4'); l.setAttribute('stroke-opacity', '0.85'); });
+      });
+    });
+
+    /* =========================================================================
+       9. SLIDE 6: LIVE ECG HEARTBEAT & BRAND MIGRATION SIMULATOR
+       ========================================================================= */
+    let ecgRunning = false;
+    let ecgPhase = 0;
+    let isMigrated = false;
+
+    function startEcgAnimation() {
+      if (ecgRunning) return;
+      ecgRunning = true;
+      const canvas = document.getElementById('ecg-canvas');
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width, h = canvas.height;
+
+      function drawEcg() {
+        ctx.fillStyle = 'rgba(4, 7, 13, 0.28)';
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.strokeStyle = isMigrated ? '#34D399' : '#38BDF8';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        for (let x = 0; x < w; x += 4) {
+          const t = (x + ecgPhase) % 180;
+          let y = h / 2;
+          if (t > 70 && t < 80) y -= 14;
+          else if (t >= 80 && t < 88) y += 18;
+          else if (t >= 88 && t < 96) y -= 54;
+          else if (t >= 96 && t < 104) y += 26;
+          else if (t >= 112 && t < 128) y -= 12;
+          if (x === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        ecgPhase += 3.5;
+        if (currentSlide === 5) requestAnimationFrame(drawEcg);
+        else ecgRunning = false;
+      }
+      requestAnimationFrame(drawEcg);
+    }
+
+    document.getElementById('s6-migrate-btn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      isMigrated = !isMigrated;
+      const card = document.getElementById('s6-sim-card');
+      const banner = document.getElementById('s6-brand-banner');
+      const btn = document.getElementById('s6-migrate-btn');
+
+      card.classList.toggle('migrated', isMigrated);
+      banner.classList.toggle('migrated', isMigrated);
+
+      if (isMigrated) {
+        document.getElementById('s6-env-tag').textContent = 'NEW ARCHITECTURE ｜ 新品牌上線完成';
+        document.getElementById('s6-env-tag').style.color = '#6EE7B7';
+        document.getElementById('s6-env-name').textContent = `${getClientName('esun')} 藍綠新識別・全新 API 端點`;
+        document.getElementById('s6-env-badge').textContent = 'MIGRATED';
+        document.getElementById('s6-env-badge').style.background = 'rgba(52,211,153,0.25)';
+        document.getElementById('s6-env-badge').style.color = '#6EE7B7';
+        document.getElementById('s6-status-strip').innerHTML = '<span>切換成功：0 中斷、0 客訴、全系統無感轉移</span><span>稽核留痕 100%</span>';
+        btn.textContent = '↺ 重置切換模擬';
+      } else {
+        document.getElementById('s6-env-tag').textContent = 'CURRENT ARCHITECTURE ｜ 既有環境';
+        document.getElementById('s6-env-tag').style.color = '#93C5FD';
+        document.getElementById('s6-env-name').textContent = '原品牌深藍架構・舊 API 端點';
+        document.getElementById('s6-env-badge').textContent = 'ONLINE';
+        document.getElementById('s6-env-badge').style.background = 'rgba(59,130,246,0.25)';
+        document.getElementById('s6-env-badge').style.color = '#93C5FD';
+        document.getElementById('s6-status-strip').innerHTML = '<span>狀態：系統穩定運行中，待命執行離峰切換</span><span>稽核留痕 100%</span>';
+        btn.textContent = '⚡ 啟動離峰切換模擬';
+      }
+    });
+
+    /* =========================================================================
+       10. SLIDE 7: SELENIUM AUTOMATION SCANNER
+       ========================================================================= */
+    let isScanning = false;
+    document.getElementById('s7-scan-btn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (isScanning) return;
+      isScanning = true;
+      const blocks = Array.from(document.querySelectorAll('.s7-check-block'));
+      blocks.forEach(b => {
+        b.classList.remove('scanning', 'passed');
+        b.querySelector('.s7-check-badge').textContent = 'QUEUED';
+      });
+
+      blocks.forEach((b, i) => {
+        setTimeout(() => {
+          b.classList.add('scanning');
+          b.querySelector('.s7-check-badge').textContent = 'TESTING...';
+          setTimeout(() => {
+            b.classList.remove('scanning');
+            b.classList.add('passed');
+            b.querySelector('.s7-check-badge').textContent = 'PASS ✓';
+            if (i === blocks.length - 1) isScanning = false;
+          }, 260);
+        }, i * 220);
+      });
+    });
+
+    /* =========================================================================
+       11. SLIDE 8: DUAL-CASE TABS
+       ========================================================================= */
+    document.querySelectorAll('[data-s8tab]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const idx = btn.dataset.s8tab;
+        document.querySelectorAll('[data-s8tab]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.querySelectorAll('.s8-panel').forEach(p => p.classList.remove('active'));
+        document.getElementById(`s8-panel-${idx}`).classList.add('active');
+      });
+    });
+
+    /* =========================================================================
+       12. SLIDE 9: INTERACTIVE 6-AXIS COMPETENCY RADAR
+       ========================================================================= */
+    const RADAR_AXES = [
+      { name: '金融保險 Domain', score: 98, desc: '深耕壽險、產險及投資型保單商品線逾 11 年，精通建議書系統、行動投保、保單健診、核保理賠流程與金融法規遵循。', tags: ['壽險/產險/投資型', '建議書系統', '行動投保', '保單健診', '法規遵循'] },
+      { name: '專案治理 PM', score: 96, desc: '持有 PMP 國際認證，擅長端到端 SDLC 全流程管控、WBS 範疇規劃、JIRA 進度追蹤、預算與 CR 變更控管。', tags: ['PMP', 'SDLC', 'WBS', 'JIRA', 'Confluence', '預算與CR控管'] },
+      { name: '需求分析 BA/SA', score: 95, desc: '主導 C-Level 與業務單位訪談，擅長業務流程重組 (BPR)、撰寫高可讀性 BRD/SRS 規格書與跨系統 RESTful API 規格定義。', tags: ['C-Level 訪談', 'BPR', 'BRD/SRS', 'Use Case', 'RESTful API'] },
+      { name: '高階溝通 Leadership', score: 95, desc: '具備跨部門（IT、RD、BA、QA、業務、法遵及外部銀行通路）高階利害關係人管理與 5–8 人團隊帶領培訓經驗。', tags: ['跨部門協調', '高階簡報', '團隊帶領', '教育訓練 SOP'] },
+      { name: '品質部署 QA/CI-CD', score: 90, desc: '規劃完整 UAT 測試案例，導入 Selenium IDE 自動化 UI 測試腳本、WinMerge 版本比對與 Jenkins CI/CD 自動化部署。', tags: ['UAT 規劃', 'Selenium IDE', 'Jenkins CI/CD', 'WinMerge'] },
+      { name: '數據決策 Data', score: 88, desc: '統計科學學系背景，熟稔 SQL / MySQL 資料庫異常排查與查詢分析，並運用 Power BI 建立營運與專案決策儀表板。', tags: ['SQL / MySQL', 'Power BI', 'Excel 樞紐', '統計量化'] }
+    ];
+
+    function buildRadar() {
+      const svg = document.getElementById('s9-radar-svg');
+      const cx = 290, cy = 270, maxR = 185;
+      let html = '';
+
+      // Concentric hexagons
+      [0.33, 0.66, 1.0].forEach(ratio => {
+        const pts = RADAR_AXES.map((_, i) => {
+          const ang = (Math.PI / 3) * i - Math.PI / 2;
+          return `${cx + Math.cos(ang) * maxR * ratio},${cy + Math.sin(ang) * maxR * ratio}`;
+        }).join(' ');
+        html += `<polygon points="${pts}" fill="none" stroke="rgba(148,163,184,0.22)" stroke-width="1.5" />`;
+      });
+
+      // Axis lines
+      RADAR_AXES.forEach((_, i) => {
+        const ang = (Math.PI / 3) * i - Math.PI / 2;
+        html += `<line x1="${cx}" y1="${cy}" x2="${cx + Math.cos(ang) * maxR}" y2="${cy + Math.sin(ang) * maxR}" stroke="rgba(148,163,184,0.2)" />`;
+      });
+
+      // Data polygon
+      const dataPts = RADAR_AXES.map((a, i) => {
+        const ang = (Math.PI / 3) * i - Math.PI / 2;
+        const r = maxR * (a.score / 100);
+        return `${cx + Math.cos(ang) * r},${cy + Math.sin(ang) * r}`;
+      }).join(' ');
+      html += `<polygon points="${dataPts}" fill="rgba(56,189,248,0.22)" stroke="#E5B869" stroke-width="3.5" />`;
+
+      // Interactive vertices & labels
+      RADAR_AXES.forEach((a, i) => {
+        const ang = (Math.PI / 3) * i - Math.PI / 2;
+        const r = maxR * (a.score / 100);
+        const vx = cx + Math.cos(ang) * r;
+        const vy = cy + Math.sin(ang) * r;
+        const lx = cx + Math.cos(ang) * (maxR + 42);
+        const ly = cy + Math.sin(ang) * (maxR + 36);
+        html += `
+          <g class="interactive" data-interactive="true" data-radar="${i}">
+            <circle cx="${vx}" cy="${vy}" r="10" fill="#060A12" stroke="#F7D794" stroke-width="3.5" />
+            <text x="${lx}" y="${ly + 6}" text-anchor="middle" fill="#F8FAFC" font-size="18" font-weight="700">${a.name}</text>
+          </g>
+        `;
+      });
+
+      svg.innerHTML = html;
+
+      svg.querySelectorAll('[data-radar]').forEach(node => {
+        node.addEventListener('click', (e) => {
+          e.stopPropagation();
+          selectRadarAxis(parseInt(node.dataset.radar, 10));
+        });
+      });
+      selectRadarAxis(0);
+    }
+
+    function selectRadarAxis(idx) {
+      const a = RADAR_AXES[idx];
+      document.getElementById('s9-axis-title').textContent = a.name;
+      document.getElementById('s9-axis-score').textContent = `${a.score} / 100`;
+      document.getElementById('s9-axis-desc').textContent = a.desc;
+      document.getElementById('s9-axis-tags').innerHTML = a.tags.map(t =>
+        `<span style="padding:8px 16px; border-radius:999px; background:rgba(56,189,248,0.14); border:1px solid rgba(56,189,248,0.3); color:#7DD3FC; font-size:17px; font-weight:600;">${t}</span>`
+      ).join('');
+    }
+    buildRadar();
+
+    /* =========================================================================
+       13. SLIDE 10: INTERACTIVE ROADMAP CURVE
+       ========================================================================= */
+    const ROADMAP_DATA = [
+      { x: 180, y: 270, tag: 'PHASE 01 ｜ 0–3 個月', title: '快速融入與系統對齊', desc: '熟悉公司金融產品線與核心系統架構，建立與業務、RD、QA 及法遵團隊的順暢協作節奏。', m1: 35, m2: 45 },
+      { x: 610, y: 205, tag: 'PHASE 02 ｜ 6 個月', title: '獨立擔當核心模組', desc: '獨立主導核心專案模組與需求規格撰寫，建立與業務單位及高階利害關係人的深度信任關係。', m1: 62, m2: 68 },
+      { x: 1050, y: 115, tag: 'PHASE 03 ｜ 1–2 年', title: '主導大型跨系統與規模化敏捷', desc: '主導大型跨系統高併發專案，持續精進規模化敏捷架構與自動化交付流程，放大團隊產出。', m1: 85, m2: 88 },
+      { x: 1480, y: 56, tag: 'PHASE 04 ｜ 3 年後', title: '資深保險科技產品領航', desc: '成為資深保險科技產品負責人，兼顧金融合規與技術落地，帶領團隊為企業創造長期核心價值。', m1: 100, m2: 98 }
+    ];
+
+    document.querySelectorAll('.s10-anchor').forEach(anchor => {
+      anchor.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const d = ROADMAP_DATA[parseInt(anchor.dataset.rm, 10)];
+        const orb = document.getElementById('s10-orb');
+        orb.setAttribute('cx', d.x);
+        orb.setAttribute('cy', d.y);
+        document.getElementById('s10-phase-tag').textContent = d.tag;
+        document.getElementById('s10-phase-title').textContent = d.title;
+        document.getElementById('s10-phase-desc').textContent = d.desc;
+        document.getElementById('s10-m1-val').textContent = d.m1 + '%';
+        document.getElementById('s10-m1-bar').style.width = d.m1 + '%';
+        document.getElementById('s10-m2-val').textContent = d.m2 + '%';
+        document.getElementById('s10-m2-bar').style.width = d.m2 + '%';
+      });
+    });
+
+    /* =========================================================================
+       14. SLIDE 11: ONE-CLICK CLIPBOARD COPY (IFRAME-SAFE) & TOAST
+       ========================================================================= */
+    function copyText(text, msg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (err) {}
+      document.body.removeChild(ta);
+
+      const toast = document.getElementById('toast');
+      toast.textContent = `✓ ${msg}（${text}）`;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    /* =========================================================================
+       15. 60FPS 3D PERSPECTIVE PARTICLE & CONSTELLATION ENGINE (11 FORMATIONS)
+       ========================================================================= */
+    const bgCanvas = document.getElementById('bg-canvas');
+    const bgCtx = bgCanvas.getContext('2d');
+    const W = 1920, H = 1080;
+    bgCanvas.width = W;
+    bgCanvas.height = H;
+
+    const PARTICLE_COUNT = 420;
+    const particles = [];
+    let rotY = 0;
+    let warpSpeed = 0;
+
+    for (let i = 0; i < PARTICLE_COUNT; i++) {
+      const isGold = i % 3 === 0;
+      const isEmerald = i % 7 === 0;
+      particles.push({
+        x: (Math.random() - 0.5) * 1400,
+        y: (Math.random() - 0.5) * 800,
+        z: (Math.random() - 0.5) * 800,
+        tx: 0, ty: 0, tz: 0,
+        size: Math.random() * 2.4 + 1.1,
+        color: isEmerald ? '52, 211, 153' : (isGold ? '229, 184, 105' : '56, 189, 248')
+      });
+    }
+
+    function triggerParticleFormation(slideIdx) {
+      warpSpeed = 1.0;
+      for (let i = 0; i < PARTICLE_COUNT; i++) {
+        const p = particles[i];
+        const t = i / PARTICLE_COUNT;
+        const angle = t * Math.PI * 2;
+
+        if (slideIdx === 0) {
+          // 01: Rotating 3D Golden-Cyan Orbital Sphere
+          const phi = Math.acos(1 - 2 * t);
+          const theta = Math.sqrt(PARTICLE_COUNT * Math.PI) * phi;
+          const r = 420;
+          p.tx = r * Math.sin(phi) * Math.cos(theta);
+          p.ty = r * Math.cos(phi);
+          p.tz = r * Math.sin(phi) * Math.sin(theta);
+        } else if (slideIdx === 1) {
+          // 02: Dual-Helix Bridge
+          const strand = i % 2 === 0 ? 1 : -1;
+          p.tx = (t - 0.5) * 1650;
+          p.ty = Math.sin(t * Math.PI * 4) * 180 * strand;
+          p.tz = Math.cos(t * Math.PI * 4) * 180 * strand;
+        } else if (slideIdx === 2) {
+          // 03: Converging Central Resonant Wave
+          p.tx = (t - 0.5) * 1700;
+          p.ty = Math.sin(t * Math.PI * 6) * (140 + Math.abs(t - 0.5) * 260);
+          p.tz = (Math.random() - 0.5) * 320;
+        } else if (slideIdx === 3) {
+          // 04: Precision Financial Grid Plane
+          const cols = 28;
+          const gx = (i % cols) - cols / 2;
+          const gz = Math.floor(i / cols) - 7;
+          p.tx = gx * 68;
+          p.ty = 260 + Math.sin(gx * 0.4) * 28;
+          p.tz = gz * 70;
+        } else if (slideIdx === 4) {
+          // 05: Expanding Radial Hub
+          const ring = (i % 5) + 1;
+          const rad = ring * 120;
+          p.tx = Math.cos(angle * 5) * rad;
+          p.ty = Math.sin(angle * 5) * rad * 0.65;
+          p.tz = (ring - 3) * 90;
+        } else if (slideIdx === 5) {
+          // 06: Smooth Dual-Layer Phase-Shift Waves
+          p.tx = (t - 0.5) * 1750;
+          p.ty = Math.sin(t * Math.PI * 3 + (i % 2)) * 200;
+          p.tz = Math.cos(t * Math.PI * 3) * 140;
+        } else if (slideIdx === 6) {
+          // 07: Verification Matrix Cube
+          const side = 7;
+          p.tx = ((i % side) - 3) * 160;
+          p.ty = ((Math.floor(i / side) % side) - 3) * 110;
+          p.tz = ((Math.floor(i / (side * side)) % side) - 3) * 140;
+        } else if (slideIdx === 7) {
+          // 08: Steady Rising Telemetry Streams
+          p.tx = ((i % 20) - 10) * 90;
+          p.ty = (Math.random() - 0.5) * 850;
+          p.tz = (Math.random() - 0.5) * 400;
+        } else if (slideIdx === 8) {
+          // 09: Hexagonal Radar Constellation
+          const edge = i % 6;
+          const a = (Math.PI / 3) * edge;
+          const rad = 160 + (i % 12) * 32;
+          p.tx = Math.cos(a) * rad + (Math.random() - 0.5) * 60;
+          p.ty = Math.sin(a) * rad + (Math.random() - 0.5) * 60;
+          p.tz = (Math.random() - 0.5) * 240;
+        } else if (slideIdx === 9) {
+          // 10: Ascending Luminous Trajectory Ribbon
+          p.tx = (t - 0.5) * 1650;
+          p.ty = 320 - Math.pow(t, 1.35) * 680 + (Math.random() - 0.5) * 90;
+          p.tz = (Math.random() - 0.5) * 280;
+        } else {
+          // 11: Radiant Golden-Cyan Aurora Halo
+          const rad = 320 + Math.sin(angle * 6) * 80;
+          p.tx = Math.cos(angle) * rad * 1.45;
+          p.ty = Math.sin(angle) * rad * 0.85;
+          p.tz = Math.cos(angle * 3) * 180;
+        }
+      }
+    }
+
+    function animateParticles() {
+      bgCtx.clearRect(0, 0, W, H);
+      rotY += 0.0018 + warpSpeed * 0.014;
+      warpSpeed *= 0.92;
+
+      const cosY = Math.cos(rotY);
+      const sinY = Math.sin(rotY);
+      const fov = 950;
+      const projected = [];
+
+      for (let i = 0; i < PARTICLE_COUNT; i++) {
+        const p = particles[i];
+        p.x += (p.tx - p.x) * 0.045;
+        p.y += (p.ty - p.y) * 0.045;
+        p.z += (p.tz - p.z) * 0.045;
+
+        const rx = p.x * cosY - p.z * sinY;
+        const rz = p.z * cosY + p.x * sinY + 620;
+        const scale = fov / Math.max(120, fov + rz);
+        const sx = W / 2 + rx * scale;
+        const sy = H / 2 + p.y * scale;
+        const alpha = Math.min(0.85, Math.max(0.08, scale * 0.85));
+
+        projected.push({ sx, sy, alpha, color: p.color, size: p.size * scale });
+
+        bgCtx.beginPath();
+        bgCtx.arc(sx, sy, Math.max(0.8, p.size * scale), 0, Math.PI * 2);
+        bgCtx.fillStyle = `rgba(${p.color}, ${alpha})`;
+        bgCtx.fill();
+      }
+
+      // Subtle constellation lines between nearby particles
+      bgCtx.lineWidth = 0.8;
+      for (let i = 0; i < PARTICLE_COUNT; i += 3) {
+        const a = projected[i];
+        for (let j = i + 3; j < Math.min(i + 24, PARTICLE_COUNT); j += 3) {
+          const b = projected[j];
+          const dx = a.sx - b.sx;
+          const dy = a.sy - b.sy;
+          const distSq = dx * dx + dy * dy;
+          if (distSq < 11000) {
+            const lineAlpha = (1 - distSq / 11000) * 0.14;
+            bgCtx.strokeStyle = `rgba(${a.color}, ${lineAlpha})`;
+            bgCtx.beginPath();
+            bgCtx.moveTo(a.sx, a.sy);
+            bgCtx.lineTo(b.sx, b.sy);
+            bgCtx.stroke();
+          }
+        }
+      }
+
+      requestAnimationFrame(animateParticles);
+    }
+
+    window.onload = function () {
+      triggerParticleFormation(0);
+      animateParticles();
+      runCountUps();
+    };
+  </script>
+</body>
+</html>
